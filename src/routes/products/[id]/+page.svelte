@@ -1,9 +1,10 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { ApiError } from '$lib/api/client';
-	import { aiDraft, deleteImage, update, uploadImage } from '$lib/api/products';
+	import { aiDraft, update } from '$lib/api/products';
 	import Badge from '$lib/components/Badge.svelte';
 	import Button from '$lib/components/Button.svelte';
+	import ProductImageManager from '$lib/components/ProductImageManager.svelte';
 	import { formatPrice, publishedClass } from '$lib/format';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
@@ -17,6 +18,9 @@
 	// save/upload/delete to reflect the result without a full reload.
 	let product = $derived(data.product);
 
+	// Prefer the saved storefront name ("Nama Tampilan") over the raw ERP name.
+	let displayTitle = $derived(product.product_display?.display_name || product.name);
+
 	let isPublished = $state(false);
 	let displayName = $state('');
 	let description = $state('');
@@ -24,7 +28,6 @@
 	let brand = $state('');
 	let sortOrder = $state(0);
 	let saving = $state(false);
-	let uploading = $state(false);
 	let drafting = $state(false);
 	let aiSources = $state<string[] | null>(null);
 
@@ -81,38 +84,10 @@
 			drafting = false;
 		}
 	}
-
-	async function handleUpload(e: Event) {
-		const input = e.currentTarget as HTMLInputElement;
-		const file = input.files?.[0];
-		if (!file) return;
-
-		uploading = true;
-		try {
-			const result = await uploadImage(product.id, file, auth.token!);
-			product = result.data;
-			toast.show('Gambar ditambahkan.');
-		} catch (err) {
-			toast.show(err instanceof ApiError ? err.message : 'Gagal mengunggah gambar.', 'error');
-		} finally {
-			uploading = false;
-			input.value = '';
-		}
-	}
-
-	async function removeImage(url: string) {
-		try {
-			const result = await deleteImage(product.id, url, auth.token!);
-			product = result.data;
-			toast.show('Gambar dihapus.');
-		} catch (err) {
-			toast.show(err instanceof ApiError ? err.message : 'Gagal menghapus gambar.', 'error');
-		}
-	}
 </script>
 
 <svelte:head>
-	<title>{product.name} — Mr. Twin Admin</title>
+	<title>{displayTitle} — Mr. Twin Admin</title>
 </svelte:head>
 
 <div class="px-8 py-8">
@@ -256,45 +231,12 @@
 			</Button>
 		</form>
 
-		<div class="rounded-3xl bg-white p-6 shadow-resting">
-			<h2 class="mb-3 text-sm font-semibold text-zinc-700">Gambar Produk</h2>
-
-			{#if product.product_display && product.product_display.images.length > 0}
-				<div class="mb-4 grid grid-cols-3 gap-3 sm:grid-cols-4">
-					{#each product.product_display.images as url (url)}
-						<div class="group relative aspect-square overflow-hidden rounded-2xl bg-zinc-100">
-							<img src={url} alt={product.name} class="h-full w-full object-cover" />
-							<button
-								onclick={() => removeImage(url)}
-								class="absolute top-1 right-1 rounded-full bg-zinc-900/70 p-1 text-white opacity-0 transition group-hover:opacity-100"
-								aria-label="Hapus gambar"
-							>
-								<svg viewBox="0 0 20 20" fill="currentColor" class="h-4 w-4">
-									<path
-										d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z"
-									/>
-								</svg>
-							</button>
-						</div>
-					{/each}
-				</div>
-			{:else}
-				<p class="mb-4 text-sm text-zinc-500">Belum ada gambar.</p>
-			{/if}
-
-			<label class="block text-sm font-medium text-zinc-700">
-				Tambah gambar
-				<input
-					type="file"
-					accept="image/*"
-					disabled={uploading}
-					onchange={handleUpload}
-					class="mt-1 block w-full text-sm text-zinc-600"
-				/>
-			</label>
-			{#if uploading}
-				<p class="mt-1 text-xs text-zinc-500">Mengunggah...</p>
-			{/if}
-		</div>
+		<ProductImageManager
+			productId={product.id}
+			productName={displayTitle}
+			images={product.product_display?.images ?? []}
+			token={auth.token!}
+			onchange={(updated) => (product = updated)}
+		/>
 	</div>
 </div>

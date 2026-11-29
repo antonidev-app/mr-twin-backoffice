@@ -33,7 +33,7 @@
 <svelte:head><link rel="icon" href={favicon} /></svelte:head>
 
 {#if auth.isLoggedIn && page.url.pathname !== '/login'}
-	<div class="flex h-screen overflow-hidden bg-zinc-100 p-3 sm:gap-3">
+	<div class="fixed inset-0 flex overflow-hidden bg-zinc-100 p-3 sm:gap-3">
 		<aside class="flex w-60 shrink-0 flex-col rounded-3xl bg-white shadow-resting">
 			<div class="flex shrink-0 items-center gap-2.5 px-5 py-5">
 				<Logo class="h-9 w-9" />
@@ -76,7 +76,7 @@
 			</div>
 		</aside>
 
-		<main class="min-w-0 flex-1 overflow-y-auto rounded-3xl">
+		<main class="min-w-0 flex-1 overflow-y-auto overscroll-contain rounded-3xl">
 			{@render children()}
 		</main>
 	</div>

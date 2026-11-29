@@ -145,3 +145,13 @@ export type AccurateDatabase = {
 	trial: boolean;
 	expired: boolean;
 };
+
+export type ImageSuggestion = {
+	image_url: string;
+	page_url: string;
+	title: string;
+	host: string;
+	width: number;
+	height: number;
+	bytes: number;
+};

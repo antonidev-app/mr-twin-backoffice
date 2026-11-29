@@ -57,3 +57,12 @@ h2,
 h3 {
 	text-wrap: pretty;
 }
+
+@keyframes fade-in {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}

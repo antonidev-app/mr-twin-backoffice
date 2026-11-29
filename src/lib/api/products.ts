@@ -1,5 +1,5 @@
 import { apiFetch } from './client';
-import type { AdminProduct, AiDraft, Paginated } from './types';
+import type { AdminProduct, AiDraft, ImageSuggestion, Paginated } from './types';
 
 export type ProductFilters = {
 	q?: string;
@@ -78,6 +78,28 @@ export function deleteImage(
 	return apiFetch<{ data: AdminProduct }>(`/api/admin/products/${id}/images`, {
 		method: 'DELETE',
 		body: { url },
+		token,
+		fetch: fetchFn
+	});
+}
+
+export function suggestImages(id: number | string, token: string, fetchFn?: typeof fetch) {
+	return apiFetch<{ data: ImageSuggestion[] }>(`/api/admin/products/${id}/image-suggestions`, {
+		method: 'POST',
+		token,
+		fetch: fetchFn
+	});
+}
+
+export function importImage(
+	id: number | string,
+	payload: { url: string; source_url?: string },
+	token: string,
+	fetchFn?: typeof fetch
+) {
+	return apiFetch<{ data: AdminProduct }>(`/api/admin/products/${id}/images/import`, {
+		method: 'POST',
+		body: payload,
 		token,
 		fetch: fetchFn
 	});
