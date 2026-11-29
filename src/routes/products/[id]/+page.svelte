@@ -136,8 +136,8 @@
 					<p class="font-medium text-zinc-900">{product.item_type ?? '—'}</p>
 				</div>
 				<div>
-					<p class="text-xs text-zinc-500">Suspended</p>
-					<p class="font-medium text-zinc-900">{product.suspended ? 'Ya' : 'Tidak'}</p>
+					<p class="text-xs text-zinc-500">Status Item</p>
+					<p class="font-medium text-zinc-900">{product.suspended ? 'Nonaktif' : 'Aktif'}</p>
 				</div>
 			</div>
 		</div>

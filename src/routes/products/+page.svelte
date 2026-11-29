@@ -4,6 +4,7 @@
 	import Badge from '$lib/components/Badge.svelte';
 	import Pagination from '$lib/components/Pagination.svelte';
 	import Button from '$lib/components/Button.svelte';
+	import CategoryInput from '$lib/components/CategoryInput.svelte';
 	import { formatPrice, publishedClass } from '$lib/format';
 	import { SvelteURLSearchParams } from 'svelte/reactivity';
 	import type { PageProps } from './$types';
@@ -12,12 +13,14 @@
 
 	let q = $state('');
 	let isPublished = $state('');
-	let suspended = $state(false);
+	let suspended = $state('false');
+	let category = $state('');
 
 	$effect(() => {
 		q = data.filters.q ?? '';
 		isPublished = data.filters.is_published === undefined ? '' : String(data.filters.is_published);
-		suspended = data.filters.suspended ?? false;
+		suspended = data.suspendedParam;
+		category = data.filters.category ?? '';
 	});
 
 	function applyFilters(e: SubmitEvent) {
@@ -25,7 +28,8 @@
 		const params = new SvelteURLSearchParams();
 		if (q) params.set('q', q);
 		if (isPublished) params.set('is_published', isPublished);
-		if (suspended) params.set('suspended', 'true');
+		params.set('suspended', suspended);
+		if (category.trim()) params.set('category', category.trim());
 		goto(resolve(`/products?${params.toString()}`));
 	}
 
@@ -33,7 +37,8 @@
 		const params = new SvelteURLSearchParams();
 		if (q) params.set('q', q);
 		if (isPublished) params.set('is_published', isPublished);
-		if (suspended) params.set('suspended', 'true');
+		params.set('suspended', suspended);
+		if (category.trim()) params.set('category', category.trim());
 		params.set('page', String(pageNumber));
 		goto(resolve(`/products?${params.toString()}`));
 	}
@@ -63,10 +68,21 @@
 				<option value="false">Belum Published</option>
 			</select>
 		</div>
-		<label class="flex items-center gap-2 pb-2 text-sm text-zinc-700">
-			<input type="checkbox" bind:checked={suspended} class="accent-accent-600" />
-			Suspended saja
-		</label>
+		<div>
+			<label for="suspended" class="mb-1 block text-xs font-medium text-zinc-500">Status Item</label
+			>
+			<select id="suspended" bind:value={suspended} class="field w-auto">
+				<option value="false">Aktif</option>
+				<option value="true">Nonaktif</option>
+				<option value="all">Semua</option>
+			</select>
+		</div>
+		<div class="basis-56">
+			<label for="category" class="mb-1 block text-xs font-medium text-zinc-500"
+				>Kategori Accurate</label
+			>
+			<CategoryInput id="category" bind:value={category} />
+		</div>
 		<Button type="submit" variant="dark">Terapkan</Button>
 	</form>
 
@@ -91,13 +107,29 @@
 						<tr class="border-b border-zinc-100 transition last:border-0 hover:bg-zinc-50">
 							<td class="max-w-xs truncate px-4 py-3 font-medium text-zinc-800">{product.name}</td>
 							<td class="px-4 py-3 font-mono text-zinc-500">{product.sku ?? '—'}</td>
-							<td class="px-4 py-3 font-mono text-zinc-700 tabular-nums"
-								>{formatPrice(product.unit_price)}</td
-							>
+							<td class="px-4 py-3 text-zinc-700">
+								{#if product.tier_prices && product.tier_prices.length > 0}
+									<ul class="space-y-0.5 text-xs">
+										{#each product.tier_prices as tierPrice (tierPrice.price_category)}
+											<li class="whitespace-nowrap">
+												<span class="text-zinc-500">{tierPrice.price_category ?? 'Tanpa nama'}</span
+												>
+												<span class="ml-1 font-mono text-sm tabular-nums"
+													>{formatPrice(tierPrice.price)}</span
+												>
+											</li>
+										{/each}
+									</ul>
+								{:else if product.unit_price > 0}
+									<span class="font-mono tabular-nums">{formatPrice(product.unit_price)}</span>
+								{:else}
+									<span class="text-zinc-400" title="Harga belum diambil dari Accurate">—</span>
+								{/if}
+							</td>
 							<td class="px-4 py-3 font-mono text-zinc-700 tabular-nums">{product.stock}</td>
-							<td class="px-4 py-3 text-zinc-500"
-								>{product.product_display?.display_category ?? '—'}</td
-							>
+							<td class="px-4 py-3 text-zinc-500">
+								{product.product_display?.display_category ?? product.category ?? '—'}
+							</td>
 							<td class="px-4 py-3">
 								<Badge class={publishedClass(product.product_display?.is_published ?? false)}>
 									{product.product_display?.is_published ? 'Published' : 'Draft'}

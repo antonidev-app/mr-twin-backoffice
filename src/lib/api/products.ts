@@ -6,6 +6,7 @@ export type ProductFilters = {
 	is_published?: boolean;
 	suspended?: boolean;
 	item_type?: string;
+	category?: string;
 	page?: number | string;
 };
 

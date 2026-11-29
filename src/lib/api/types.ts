@@ -46,6 +46,7 @@ export type AiDraft = {
 
 export type TierPrice = {
 	price_category: string | null;
+	is_default?: boolean;
 	price: number;
 };
 
@@ -58,6 +59,7 @@ export type AdminProduct = {
 	stock: number;
 	item_type: string | null;
 	suspended: boolean;
+	category?: string | null;
 	last_synced_at: string | null;
 	product_display: ProductCuration | null;
 	tier_prices?: TierPrice[];
