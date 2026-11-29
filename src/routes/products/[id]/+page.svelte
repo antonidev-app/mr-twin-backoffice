@@ -4,6 +4,7 @@
 	import { aiDraft, update } from '$lib/api/products';
 	import Badge from '$lib/components/Badge.svelte';
 	import Button from '$lib/components/Button.svelte';
+	import CategoryInput from '$lib/components/CategoryInput.svelte';
 	import ProductImageManager from '$lib/components/ProductImageManager.svelte';
 	import { formatPrice, publishedClass } from '$lib/format';
 	import { auth } from '$lib/stores/auth.svelte';
@@ -211,7 +212,7 @@
 					<label for="display_category" class="mb-1.5 block text-sm font-medium text-zinc-700"
 						>Kategori Storefront</label
 					>
-					<input id="display_category" type="text" bind:value={displayCategory} class="field" />
+					<CategoryInput id="display_category" bind:value={displayCategory} />
 				</div>
 				<div>
 					<label for="brand" class="mb-1.5 block text-sm font-medium text-zinc-700">Brand</label>
