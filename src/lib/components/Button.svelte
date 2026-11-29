@@ -22,13 +22,13 @@
 	} = $props();
 
 	const base =
-		'inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium transition active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50';
+		'inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50';
 
 	const variants: Record<Variant, string> = {
 		primary: 'bg-accent-600 text-white shadow-resting hover:bg-accent-700',
 		dark: 'bg-zinc-900 text-white hover:bg-zinc-800',
-		outline: 'border border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50',
-		ghost: 'text-zinc-600 hover:bg-zinc-100'
+		outline: 'border border-accent-300 bg-white text-accent-700 hover:bg-accent-50',
+		ghost: 'text-zinc-600 hover:bg-zinc-200/60'
 	};
 </script>
 

@@ -32,7 +32,7 @@
 			onclick={() => onNavigate(meta.current_page - 1)}
 			disabled={meta.current_page <= 1}
 			aria-label="Halaman sebelumnya"
-			class="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-500 transition hover:bg-zinc-100 disabled:pointer-events-none disabled:opacity-30"
+			class="flex h-9 w-9 items-center justify-center rounded-full text-zinc-500 transition hover:bg-zinc-100 disabled:pointer-events-none disabled:opacity-30"
 		>
 			<svg viewBox="0 0 20 20" fill="currentColor" class="h-4 w-4">
 				<path
@@ -45,13 +45,13 @@
 
 		{#each pages as p, i (i)}
 			{#if p === '…'}
-				<span class="flex h-8 w-8 items-center justify-center text-sm text-zinc-400">…</span>
+				<span class="flex h-9 w-9 items-center justify-center text-sm text-zinc-400">…</span>
 			{:else}
 				<button
 					onclick={() => onNavigate(p)}
-					class="h-8 w-8 rounded-lg text-sm font-medium transition active:scale-[0.98] {meta.current_page ===
+					class="h-9 w-9 rounded-full text-sm font-medium transition active:scale-[0.98] {meta.current_page ===
 					p
-						? 'bg-accent-600 text-white'
+						? 'bg-accent-600 text-white shadow-resting'
 						: 'text-zinc-600 hover:bg-zinc-100'}"
 				>
 					{p}
@@ -63,7 +63,7 @@
 			onclick={() => onNavigate(meta.current_page + 1)}
 			disabled={meta.current_page >= meta.last_page}
 			aria-label="Halaman berikutnya"
-			class="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-500 transition hover:bg-zinc-100 disabled:pointer-events-none disabled:opacity-30"
+			class="flex h-9 w-9 items-center justify-center rounded-full text-zinc-500 transition hover:bg-zinc-100 disabled:pointer-events-none disabled:opacity-30"
 		>
 			<svg viewBox="0 0 20 20" fill="currentColor" class="h-4 w-4">
 				<path

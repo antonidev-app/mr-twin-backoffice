@@ -134,7 +134,7 @@
 			</Badge>
 		</div>
 
-		<div class="mb-6 rounded-2xl border border-zinc-100 bg-white p-6 shadow-resting">
+		<div class="mb-6 rounded-3xl bg-white p-6 shadow-resting">
 			<h2 class="mb-3 text-sm font-semibold text-zinc-700">Data Accurate (read-only)</h2>
 			<div class="grid grid-cols-2 gap-4 text-sm sm:grid-cols-3">
 				<div>
@@ -167,13 +167,13 @@
 		</div>
 
 		{#if product.tier_prices && product.tier_prices.length > 0}
-			<div class="mb-6 rounded-2xl border border-zinc-100 bg-white p-6 shadow-resting">
+			<div class="mb-6 rounded-3xl bg-white p-6 shadow-resting">
 				<h2 class="mb-3 text-sm font-semibold text-zinc-700">
 					Harga per Tier (read-only, dari Accurate)
 				</h2>
 				<div class="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
 					{#each product.tier_prices as tierPrice (tierPrice.price_category)}
-						<div class="rounded-lg bg-zinc-50 p-3">
+						<div class="rounded-2xl bg-zinc-50 p-3">
 							<p class="text-xs text-zinc-500">{tierPrice.price_category ?? 'Tanpa nama'}</p>
 							<p class="font-mono font-medium text-zinc-900 tabular-nums">
 								{formatPrice(tierPrice.price)}
@@ -184,7 +184,7 @@
 			</div>
 		{/if}
 
-		<form onsubmit={save} class="mb-6 space-y-4 rounded-2xl border border-zinc-100 bg-white p-6 shadow-resting">
+		<form onsubmit={save} class="mb-6 space-y-4 rounded-3xl bg-white p-6 shadow-resting">
 			<div class="flex items-center justify-between gap-4">
 				<h2 class="text-sm font-semibold text-zinc-700">Kurasi Storefront</h2>
 				<Button type="button" disabled={drafting} onclick={runAiDraft} variant="outline">
@@ -206,7 +206,7 @@
 					type="text"
 					bind:value={displayName}
 					placeholder={product.name}
-					class="w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 focus:outline-none"
+					class="field"
 				/>
 			</div>
 
@@ -214,18 +214,18 @@
 				<label for="description" class="mb-1.5 block text-sm font-medium text-zinc-700"
 					>Deskripsi</label
 				>
-				<textarea
-					id="description"
-					rows="7"
-					bind:value={description}
-					class="w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 focus:outline-none"
-				></textarea>
+				<textarea id="description" rows="7" bind:value={description} class="field"></textarea>
 				{#if aiSources && aiSources.length > 0}
 					<div class="mt-1 text-xs text-zinc-500">
 						Sumber referensi AI:
 						{#each aiSources as url, i (url)}
 							<!-- prettier-ignore -->
-							{i > 0 ? ', ' : ' '}<a href={url} target="_blank" rel="noopener noreferrer" class="underline hover:text-accent-700">{url}</a><!-- eslint-disable-line svelte/no-navigation-without-resolve -- external AI-supplied source URL, not a SvelteKit route -->
+							{i > 0 ? ', ' : ' '}<a
+								href={url}
+								target="_blank"
+								rel="noopener noreferrer"
+								class="underline hover:text-accent-700">{url}</a
+							><!-- eslint-disable-line svelte/no-navigation-without-resolve -- external AI-supplied source URL, not a SvelteKit route -->
 						{/each}
 					</div>
 				{/if}
@@ -236,21 +236,11 @@
 					<label for="display_category" class="mb-1.5 block text-sm font-medium text-zinc-700"
 						>Kategori Storefront</label
 					>
-					<input
-						id="display_category"
-						type="text"
-						bind:value={displayCategory}
-						class="w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 focus:outline-none"
-					/>
+					<input id="display_category" type="text" bind:value={displayCategory} class="field" />
 				</div>
 				<div>
 					<label for="brand" class="mb-1.5 block text-sm font-medium text-zinc-700">Brand</label>
-					<input
-						id="brand"
-						type="text"
-						bind:value={brand}
-						class="w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 focus:outline-none"
-					/>
+					<input id="brand" type="text" bind:value={brand} class="field" />
 				</div>
 			</div>
 
@@ -258,12 +248,7 @@
 				<label for="sort_order" class="mb-1.5 block text-sm font-medium text-zinc-700"
 					>Urutan Tampil</label
 				>
-				<input
-					id="sort_order"
-					type="number"
-					bind:value={sortOrder}
-					class="w-32 rounded-lg border border-zinc-200 px-3 py-2 text-sm focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 focus:outline-none"
-				/>
+				<input id="sort_order" type="number" bind:value={sortOrder} class="field w-32" />
 			</div>
 
 			<Button type="submit" disabled={saving}>
@@ -271,13 +256,13 @@
 			</Button>
 		</form>
 
-		<div class="rounded-2xl border border-zinc-100 bg-white p-6 shadow-resting">
+		<div class="rounded-3xl bg-white p-6 shadow-resting">
 			<h2 class="mb-3 text-sm font-semibold text-zinc-700">Gambar Produk</h2>
 
 			{#if product.product_display && product.product_display.images.length > 0}
 				<div class="mb-4 grid grid-cols-3 gap-3 sm:grid-cols-4">
 					{#each product.product_display.images as url (url)}
-						<div class="group relative aspect-square overflow-hidden rounded-lg bg-zinc-100">
+						<div class="group relative aspect-square overflow-hidden rounded-2xl bg-zinc-100">
 							<img src={url} alt={product.name} class="h-full w-full object-cover" />
 							<button
 								onclick={() => removeImage(url)}

@@ -77,7 +77,9 @@
 		triggeringPriceCategories = true;
 		try {
 			await triggerPriceCategories(auth.token!);
-			toast.show('Sync price category dijadwalkan. Pastikan queue worker jalan untuk memprosesnya.');
+			toast.show(
+				'Sync price category dijadwalkan. Pastikan queue worker jalan untuk memprosesnya.'
+			);
 			await invalidateAll();
 		} catch (err) {
 			toast.show(err instanceof ApiError ? err.message : 'Gagal menjadwalkan sync.', 'error');
@@ -94,7 +96,7 @@
 <div class="space-y-6 px-8 py-8">
 	<h1 class="text-2xl font-semibold tracking-tight text-zinc-900">Dashboard</h1>
 
-	<section class="rounded-2xl border border-zinc-100 bg-white p-6 shadow-resting">
+	<section class="rounded-3xl bg-white p-6 shadow-resting">
 		<h2 class="mb-4 text-sm font-semibold text-zinc-700">Koneksi Accurate</h2>
 
 		<div class="mb-5 grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">
@@ -139,9 +141,13 @@
 		{#if databases}
 			<div class="mt-4 space-y-2">
 				{#each databases as db (db.id)}
-					<div class="flex items-center justify-between rounded-lg bg-zinc-50 p-3 text-sm">
+					<div class="flex items-center justify-between rounded-2xl bg-zinc-50 p-3 text-sm">
 						<span class="font-medium text-zinc-800">{db.alias}</span>
-						<Button onclick={() => pickDatabase(db)} disabled={selecting} class="px-3 py-1.5 text-xs">
+						<Button
+							onclick={() => pickDatabase(db)}
+							disabled={selecting}
+							class="px-3 py-1.5 text-xs"
+						>
 							Pilih
 						</Button>
 					</div>
@@ -150,23 +156,23 @@
 		{/if}
 	</section>
 
-	<section class="rounded-2xl border border-zinc-100 bg-white p-6 shadow-resting">
+	<section class="rounded-3xl bg-white p-6 shadow-resting">
 		<h2 class="mb-4 text-sm font-semibold text-zinc-700">Sinkronisasi Data</h2>
 
 		<div class="mb-5 grid grid-cols-3 gap-4 text-sm">
-			<div class="rounded-lg bg-zinc-50 p-4">
+			<div class="rounded-2xl bg-zinc-50 p-4">
 				<p class="text-xs text-zinc-500">Total Item Tersinkron</p>
 				<p class="font-mono text-lg font-semibold text-zinc-900 tabular-nums">
 					{data.syncStatus.items.total}
 				</p>
 			</div>
-			<div class="rounded-lg bg-zinc-50 p-4">
+			<div class="rounded-2xl bg-zinc-50 p-4">
 				<p class="text-xs text-zinc-500">Total Kategori Tersinkron</p>
 				<p class="font-mono text-lg font-semibold text-zinc-900 tabular-nums">
 					{data.syncStatus.categories.total}
 				</p>
 			</div>
-			<div class="rounded-lg bg-zinc-50 p-4">
+			<div class="rounded-2xl bg-zinc-50 p-4">
 				<p class="text-xs text-zinc-500">Total Price Category Tersinkron</p>
 				<p class="font-mono text-lg font-semibold text-zinc-900 tabular-nums">
 					{data.syncStatus.price_categories.total}

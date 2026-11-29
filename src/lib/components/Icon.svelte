@@ -18,13 +18,21 @@
 			stroke-linejoin="round"
 			d="M3.75 8.25 12 3.75l8.25 4.5-8.25 4.5-8.25-4.5Z"
 		/>
-		<path stroke-linecap="round" stroke-linejoin="round" d="M3.75 8.25v7.5L12 20.25l8.25-4.5v-7.5" />
+		<path
+			stroke-linecap="round"
+			stroke-linejoin="round"
+			d="M3.75 8.25v7.5L12 20.25l8.25-4.5v-7.5"
+		/>
 		<path stroke-linecap="round" stroke-linejoin="round" d="M12 12.75v7.5" />
 	</svg>
 {:else if name === 'banner'}
 	<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class={className}>
 		<rect x="3.5" y="5.25" width="17" height="13.5" rx="1.5" />
-		<path stroke-linecap="round" stroke-linejoin="round" d="m5.5 15.75 4.25-4.5 3 3 3.25-4 3.5 5.5" />
+		<path
+			stroke-linecap="round"
+			stroke-linejoin="round"
+			d="m5.5 15.75 4.25-4.5 3 3 3.25-4 3.5 5.5"
+		/>
 		<circle cx="8.25" cy="9.25" r="1.15" />
 	</svg>
 {:else if name === 'orders'}
@@ -50,6 +58,10 @@
 			stroke-linejoin="round"
 			d="M9 20.25H5.25a1.5 1.5 0 0 1-1.5-1.5V5.25a1.5 1.5 0 0 1 1.5-1.5H9"
 		/>
-		<path stroke-linecap="round" stroke-linejoin="round" d="M15.75 8.25 20.25 12l-4.5 3.75M20.25 12H9" />
+		<path
+			stroke-linecap="round"
+			stroke-linejoin="round"
+			d="M15.75 8.25 20.25 12l-4.5 3.75M20.25 12H9"
+		/>
 	</svg>
 {/if}

@@ -49,25 +49,15 @@
 
 	<form
 		onsubmit={applyFilters}
-		class="mb-6 flex flex-wrap items-end gap-3 rounded-xl border border-zinc-100 bg-white p-4 shadow-resting"
+		class="mb-6 flex flex-wrap items-end gap-3 rounded-3xl bg-white p-4 shadow-resting"
 	>
 		<div class="flex-1 basis-48">
 			<label for="q" class="mb-1 block text-xs font-medium text-zinc-500">Cari</label>
-			<input
-				id="q"
-				type="text"
-				placeholder="Nama atau SKU..."
-				bind:value={q}
-				class="w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 focus:outline-none"
-			/>
+			<input id="q" type="text" placeholder="Nama atau SKU..." bind:value={q} class="field" />
 		</div>
 		<div>
 			<label for="is_published" class="mb-1 block text-xs font-medium text-zinc-500">Status</label>
-			<select
-				id="is_published"
-				bind:value={isPublished}
-				class="rounded-lg border border-zinc-200 px-3 py-2 text-sm focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 focus:outline-none"
-			>
+			<select id="is_published" bind:value={isPublished} class="field w-auto">
 				<option value="">Semua</option>
 				<option value="true">Published</option>
 				<option value="false">Belum Published</option>
@@ -83,7 +73,7 @@
 	{#if data.products.data.length === 0}
 		<p class="text-sm text-zinc-500">Tidak ada produk ditemukan.</p>
 	{:else}
-		<div class="overflow-x-auto rounded-xl border border-zinc-100 bg-white shadow-resting">
+		<div class="overflow-x-auto rounded-3xl bg-white shadow-resting">
 			<table class="w-full text-left text-sm">
 				<thead>
 					<tr class="border-b border-zinc-200 bg-zinc-50 text-xs text-zinc-500">

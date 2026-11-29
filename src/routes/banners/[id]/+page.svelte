@@ -86,20 +86,18 @@
 			</Button>
 		</div>
 
-		<form onsubmit={save} class="space-y-4 rounded-2xl border border-zinc-100 bg-white p-6 shadow-resting">
+		<form onsubmit={save} class="space-y-4 rounded-3xl bg-white p-6 shadow-resting">
 			{#if banner.image}
-				<img src={banner.image} alt={banner.title} class="aspect-21/6 w-full rounded-lg object-cover" />
+				<img
+					src={banner.image}
+					alt={banner.title}
+					class="aspect-21/6 w-full rounded-2xl object-cover"
+				/>
 			{/if}
 
 			<div>
 				<label for="title" class="mb-1.5 block text-sm font-medium text-zinc-700">Judul</label>
-				<input
-					id="title"
-					type="text"
-					required
-					bind:value={title}
-					class="w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 focus:outline-none"
-				/>
+				<input id="title" type="text" required bind:value={title} class="field" />
 			</div>
 
 			<div>
@@ -111,7 +109,7 @@
 					type="text"
 					placeholder="https://..."
 					bind:value={linkUrl}
-					class="w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 focus:outline-none"
+					class="field"
 				/>
 			</div>
 
@@ -124,12 +122,7 @@
 					<label for="sort_order" class="mb-1.5 block text-sm font-medium text-zinc-700"
 						>Urutan Tampil</label
 					>
-					<input
-						id="sort_order"
-						type="number"
-						bind:value={sortOrder}
-						class="w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 focus:outline-none"
-					/>
+					<input id="sort_order" type="number" bind:value={sortOrder} class="field" />
 				</div>
 			</div>
 

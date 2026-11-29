@@ -46,7 +46,7 @@
 			&larr; Kembali ke Pesanan
 		</a>
 
-		<div class="rounded-2xl border border-zinc-100 bg-white p-6 shadow-resting">
+		<div class="rounded-3xl bg-white p-6 shadow-resting">
 			<div class="mb-4 flex items-start justify-between">
 				<div>
 					<h1 class="font-mono text-lg font-bold text-zinc-900">{order.order_number}</h1>
@@ -103,10 +103,7 @@
 			<div class="border-t border-zinc-100 pt-4">
 				<h2 class="mb-2 text-sm font-semibold text-zinc-700">Ubah Status</h2>
 				<div class="flex items-center gap-3">
-					<select
-						bind:value={newStatus}
-						class="rounded-lg border border-zinc-200 px-3 py-2 text-sm focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 focus:outline-none"
-					>
+					<select bind:value={newStatus} class="field w-auto">
 						<option value="pending">Pending</option>
 						<option value="processing">Processing</option>
 						<option value="shipped">Shipped</option>
