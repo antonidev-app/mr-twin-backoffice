@@ -60,7 +60,13 @@
 	>
 		<div class="flex-1 basis-48">
 			<label for="q" class="mb-1 block text-xs font-medium text-zinc-500">Cari</label>
-			<input id="q" type="text" placeholder="Nama atau email..." bind:value={q} class="field" />
+			<input
+				id="q"
+				type="text"
+				placeholder="Nama, email, atau perusahaan..."
+				bind:value={q}
+				class="field"
+			/>
 		</div>
 		<Button type="submit" variant="dark">Terapkan</Button>
 	</form>
@@ -75,6 +81,7 @@
 						<th class="px-4 py-2.5 font-medium">Nama</th>
 						<th class="px-4 py-2.5 font-medium">Email</th>
 						<th class="px-4 py-2.5 font-medium">Telepon</th>
+						<th class="px-4 py-2.5 font-medium">Perusahaan</th>
 						<th class="px-4 py-2.5 font-medium">Tier Harga</th>
 					</tr>
 				</thead>
@@ -84,6 +91,12 @@
 							<td class="px-4 py-3 font-medium text-zinc-800">{customer.name}</td>
 							<td class="px-4 py-3 text-zinc-500">{customer.email}</td>
 							<td class="px-4 py-3 text-zinc-500">{customer.phone ?? '—'}</td>
+							<td class="px-4 py-3 text-zinc-500">
+								{customer.company_name ?? '—'}
+								{#if customer.tax_id}
+									<p class="font-mono text-xs">NPWP {customer.tax_id}</p>
+								{/if}
+							</td>
 							<td class="px-4 py-3">
 								<select
 									value={customer.price_category_id ?? ''}

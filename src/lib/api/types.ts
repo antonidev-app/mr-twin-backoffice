@@ -81,12 +81,24 @@ export type PriceCategory = {
 };
 
 export type AdminCustomer = {
+	company_name: string | null;
+	tax_id: string | null;
 	id: number;
 	name: string;
 	email: string;
 	phone: string | null;
 	price_category_id?: number | null;
 	price_category?: PriceCategory | null;
+};
+
+export type OrderHistory = {
+	id: number;
+	from_status: string | null;
+	to_status: string;
+	actor_type: 'admin' | 'customer' | 'system';
+	actor_name: string | null;
+	note: string | null;
+	created_at: string;
 };
 
 export type AdminOrder = {
@@ -103,6 +115,17 @@ export type AdminOrder = {
 	created_at: string;
 	customer: AdminCustomer;
 	items: AdminOrderItem[];
+	company_name: string | null;
+	tax_id: string | null;
+	shipping_zone_name: string | null;
+	shipping_cost: number;
+	courier: string | null;
+	tracking_number: string | null;
+	shipped_at: string | null;
+	accurate_recorded_at: string | null;
+	allowed_statuses: string[];
+	/** Only present on the order detail endpoints. */
+	history?: OrderHistory[];
 };
 
 export type AdminBanner = {
