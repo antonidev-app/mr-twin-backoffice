@@ -38,12 +38,12 @@
 @layer components {
 	/* Shared text-input look: soft filled field that turns white + accent ring on focus. */
 	.field {
-		@apply w-full rounded-xl border border-transparent bg-zinc-100 px-3.5 py-2.5 text-sm text-zinc-900 transition placeholder:text-zinc-400 focus:border-accent-500 focus:bg-white focus:ring-4 focus:ring-accent-500/10 focus:outline-none;
+		@apply w-full rounded-lg border border-transparent bg-zinc-100 px-3.5 py-2.5 text-sm text-zinc-900 transition placeholder:text-zinc-400 focus:border-accent-500 focus:bg-white focus:ring-4 focus:ring-accent-500/10 focus:outline-none;
 	}
 
 	/* White rounded surface used for panels, tables, and detail blocks. */
 	.surface {
-		@apply rounded-3xl bg-white shadow-resting;
+		@apply rounded-lg bg-white shadow-resting;
 	}
 }
 

@@ -54,7 +54,7 @@
 
 	<form
 		onsubmit={applyFilters}
-		class="mb-6 flex flex-wrap items-end gap-3 rounded-3xl bg-white p-4 shadow-resting"
+		class="mb-6 flex flex-wrap items-end gap-3 rounded-lg bg-white p-4 shadow-resting"
 	>
 		<div class="flex-1 basis-48">
 			<label for="q" class="mb-1 block text-xs font-medium text-zinc-500">Cari</label>
@@ -89,7 +89,7 @@
 	{#if data.products.data.length === 0}
 		<p class="text-sm text-zinc-500">Tidak ada produk ditemukan.</p>
 	{:else}
-		<div class="overflow-x-auto rounded-3xl bg-white shadow-resting">
+		<div class="overflow-x-auto rounded-lg bg-white shadow-resting">
 			<table class="w-full text-left text-sm">
 				<thead>
 					<tr class="border-b border-zinc-200 bg-zinc-50 text-xs text-zinc-500">

@@ -33,7 +33,7 @@
 	<h1 class="mb-1 text-2xl font-semibold tracking-tight text-zinc-900">Pesanan</h1>
 	<p class="mb-6 text-sm text-zinc-500">{data.orders.meta.total} pesanan</p>
 
-	<div class="mb-6 flex items-end gap-3 rounded-3xl bg-white p-4 shadow-resting">
+	<div class="mb-6 flex items-end gap-3 rounded-lg bg-white p-4 shadow-resting">
 		<div>
 			<label for="status" class="mb-1 block text-xs font-medium text-zinc-500">Status</label>
 			<select id="status" bind:value={status} onchange={applyFilters} class="field w-auto">
@@ -50,7 +50,7 @@
 	{#if data.orders.data.length === 0}
 		<p class="text-sm text-zinc-500">Belum ada pesanan.</p>
 	{:else}
-		<div class="overflow-x-auto rounded-3xl bg-white shadow-resting">
+		<div class="overflow-x-auto rounded-lg bg-white shadow-resting">
 			<table class="w-full text-left text-sm">
 				<thead>
 					<tr class="border-b border-zinc-200 bg-zinc-50 text-xs text-zinc-500">

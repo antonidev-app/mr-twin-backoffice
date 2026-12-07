@@ -57,7 +57,7 @@
 
 		<h1 class="mb-6 text-2xl font-semibold tracking-tight text-zinc-900">Tambah Banner</h1>
 
-		<form onsubmit={save} class="space-y-4 rounded-3xl bg-white p-6 shadow-resting">
+		<form onsubmit={save} class="space-y-4 rounded-lg bg-white p-6 shadow-resting">
 			<div>
 				<label for="title" class="mb-1.5 block text-sm font-medium text-zinc-700">Judul</label>
 				<input id="title" type="text" required bind:value={title} class="field" />

@@ -86,12 +86,12 @@
 			</Button>
 		</div>
 
-		<form onsubmit={save} class="space-y-4 rounded-3xl bg-white p-6 shadow-resting">
+		<form onsubmit={save} class="space-y-4 rounded-lg bg-white p-6 shadow-resting">
 			{#if banner.image}
 				<img
 					src={banner.image}
 					alt={banner.title}
-					class="aspect-21/6 w-full rounded-2xl object-cover"
+					class="aspect-21/6 w-full rounded-lg object-cover"
 				/>
 			{/if}
 

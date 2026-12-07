@@ -46,7 +46,7 @@
 			&larr; Kembali ke Pesanan
 		</a>
 
-		<div class="rounded-3xl bg-white p-6 shadow-resting">
+		<div class="rounded-lg bg-white p-6 shadow-resting">
 			<div class="mb-4 flex items-start justify-between">
 				<div>
 					<h1 class="font-mono text-lg font-bold text-zinc-900">{order.order_number}</h1>

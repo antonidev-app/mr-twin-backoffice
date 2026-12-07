@@ -233,7 +233,7 @@
 
 <svelte:window onpaste={onPaste} />
 
-<section class="relative rounded-3xl bg-white p-6 shadow-resting" aria-labelledby="images-heading">
+<section class="relative rounded-lg bg-white p-6 shadow-resting" aria-labelledby="images-heading">
 	<div class="mb-4 flex items-start justify-between gap-3">
 		<div>
 			<h2 id="images-heading" class="text-sm font-semibold text-zinc-700">Gambar Produk</h2>
@@ -243,7 +243,7 @@
 		</div>
 		<div class="flex shrink-0 items-center gap-2">
 			{#if images.length > 0}
-				<span class="rounded-full bg-accent-50 px-2.5 py-1 text-xs font-medium text-accent-700">
+				<span class="rounded-lg bg-accent-50 px-2.5 py-1 text-xs font-medium text-accent-700">
 					{images.length} gambar
 				</span>
 			{/if}
@@ -276,7 +276,7 @@
 						type="button"
 						onclick={() => openViewer(i)}
 						aria-label="Perbesar gambar {i + 1} dari {images.length}"
-						class="relative block aspect-square w-full cursor-zoom-in overflow-hidden rounded-2xl bg-zinc-100 ring-2 ring-transparent transition hover:ring-accent-300 focus-visible:ring-accent-500 focus-visible:outline-none active:scale-[0.98]"
+						class="relative block aspect-square w-full cursor-zoom-in overflow-hidden rounded-lg bg-zinc-100 ring-2 ring-transparent transition hover:ring-accent-300 focus-visible:ring-accent-500 focus-visible:outline-none active:scale-[0.98]"
 					>
 						{#if failedImages.includes(url)}
 							<span
@@ -308,7 +308,7 @@
 						{/if}
 						{#if i === 0}
 							<span
-								class="absolute bottom-1.5 left-1.5 rounded-full bg-accent-600 px-2 py-0.5 text-[10px] font-semibold text-white shadow-resting"
+								class="absolute bottom-1.5 left-1.5 rounded-lg bg-accent-600 px-2 py-0.5 text-[10px] font-semibold text-white shadow-resting"
 							>
 								Utama
 							</span>
@@ -319,7 +319,7 @@
 						onclick={() => remove(url)}
 						disabled={deleting === url}
 						aria-label="Hapus gambar {i + 1}"
-						class="absolute top-1.5 right-1.5 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-zinc-500 shadow-resting backdrop-blur-sm transition hover:bg-red-50 hover:text-red-600 focus-visible:opacity-100 active:scale-[0.96] disabled:opacity-50 sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100"
+						class="absolute top-1.5 right-1.5 flex h-8 w-8 items-center justify-center rounded-lg bg-white/90 text-zinc-500 shadow-resting backdrop-blur-sm transition hover:bg-red-50 hover:text-red-600 focus-visible:opacity-100 active:scale-[0.96] disabled:opacity-50 sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100"
 					>
 						{#if deleting === url}
 							<span
@@ -347,7 +347,7 @@
 			{#each pending as item (item.id)}
 				<li>
 					<div
-						class="relative aspect-square w-full overflow-hidden rounded-2xl bg-zinc-100"
+						class="relative aspect-square w-full overflow-hidden rounded-lg bg-zinc-100"
 						role="status"
 					>
 						<img
@@ -397,7 +397,7 @@
 		ondragover={(e) => e.preventDefault()}
 		ondragleave={onDragLeave}
 		ondrop={onDrop}
-		class="relative flex cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-3xl border-2 border-dashed text-center transition focus-visible:ring-4 focus-visible:ring-accent-500/20 focus-visible:outline-none {images.length ===
+		class="relative flex cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-lg border-2 border-dashed text-center transition focus-visible:ring-4 focus-visible:ring-accent-500/20 focus-visible:outline-none {images.length ===
 			0 && pending.length === 0
 			? 'px-6 py-14'
 			: 'px-4 py-6'} {dragging
@@ -408,13 +408,13 @@
 			<!-- Empty-state illustration: a stack of "photo" cards in the brand colours -->
 			<div class="relative mb-2 h-24 w-32" aria-hidden="true">
 				<div
-					class="absolute top-3 left-0 h-16 w-20 -rotate-12 rounded-2xl bg-accent-100 shadow-resting"
+					class="absolute top-3 left-0 h-16 w-20 -rotate-12 rounded-lg bg-accent-100 shadow-resting"
 				></div>
 				<div
-					class="absolute top-3 right-0 h-16 w-20 rotate-12 rounded-2xl bg-accent-200 shadow-resting"
+					class="absolute top-3 right-0 h-16 w-20 rotate-12 rounded-lg bg-accent-200 shadow-resting"
 				></div>
 				<div
-					class="absolute inset-x-6 top-0 flex h-20 items-center justify-center rounded-2xl bg-white shadow-lifted transition {dragging
+					class="absolute inset-x-6 top-0 flex h-20 items-center justify-center rounded-lg bg-white shadow-lifted transition {dragging
 						? '-translate-y-1'
 						: ''}"
 				>
@@ -489,7 +489,7 @@
 	<!-- AI suggestions -->
 	{#if suggesting || suggestions !== null}
 		<div
-			class="mt-5 rounded-3xl bg-accent-50/60 p-4 motion-safe:animate-[fade-in_0.25s_ease-out]"
+			class="mt-5 rounded-lg bg-accent-50/60 p-4 motion-safe:animate-[fade-in_0.25s_ease-out]"
 			aria-live="polite"
 		>
 			<div class="mb-3 flex items-start justify-between gap-3">
@@ -510,7 +510,7 @@
 						type="button"
 						onclick={() => (suggestions = null)}
 						aria-label="Tutup saran"
-						class="shrink-0 rounded-full p-1.5 text-zinc-400 transition hover:bg-white hover:text-zinc-600"
+						class="shrink-0 rounded-lg p-1.5 text-zinc-400 transition hover:bg-white hover:text-zinc-600"
 					>
 						<svg viewBox="0 0 20 20" fill="currentColor" class="h-4 w-4">
 							<path
@@ -524,24 +524,24 @@
 			{#if suggesting}
 				<ul class="grid grid-cols-2 gap-3 sm:grid-cols-3" aria-hidden="true">
 					{#each { length: 3 }, i (i)}
-						<li class="animate-pulse overflow-hidden rounded-2xl bg-white">
+						<li class="animate-pulse overflow-hidden rounded-lg bg-white">
 							<div class="aspect-square bg-zinc-100"></div>
 							<div class="space-y-2 p-3">
-								<div class="h-3 w-2/3 rounded-full bg-zinc-100"></div>
-								<div class="h-8 rounded-full bg-zinc-100"></div>
+								<div class="h-3 w-2/3 rounded-lg bg-zinc-100"></div>
+								<div class="h-8 rounded-lg bg-zinc-100"></div>
 							</div>
 						</li>
 					{/each}
 				</ul>
 			{:else if visibleSuggestions.length === 0}
-				<p class="rounded-2xl bg-white px-4 py-6 text-center text-sm text-zinc-500">
+				<p class="rounded-lg bg-white px-4 py-6 text-center text-sm text-zinc-500">
 					Tidak ada gambar yang cocok dan lolos verifikasi. Coba lagi, atau unggah / tempel URL
 					secara manual.
 				</p>
 			{:else}
 				<ul class="grid grid-cols-2 gap-3 sm:grid-cols-3">
 					{#each visibleSuggestions as s (s.image_url)}
-						<li class="flex flex-col overflow-hidden rounded-2xl bg-white shadow-resting">
+						<li class="flex flex-col overflow-hidden rounded-lg bg-white shadow-resting">
 							<div class="aspect-square bg-zinc-100">
 								<!-- Previewed straight from the source; only stored if the admin clicks "Pakai". -->
 								<img
@@ -572,7 +572,7 @@
 								</div>
 								{#if added.includes(s.image_url)}
 									<span
-										class="mt-auto inline-flex items-center justify-center gap-1 rounded-full bg-accent-100 px-3 py-1.5 text-xs font-semibold text-accent-700"
+										class="mt-auto inline-flex items-center justify-center gap-1 rounded-lg bg-accent-100 px-3 py-1.5 text-xs font-semibold text-accent-700"
 									>
 										✓ Ditambahkan
 									</span>
@@ -602,20 +602,20 @@
 		}}
 		onkeydown={onViewerKey}
 		aria-label="Pratinjau gambar produk"
-		class="shadow-float m-auto w-[min(94vw,60rem)] max-w-none overflow-hidden rounded-3xl bg-white p-0 text-zinc-900 backdrop:bg-zinc-900/60 backdrop:backdrop-blur-sm"
+		class="shadow-float m-auto w-[min(94vw,60rem)] max-w-none overflow-hidden rounded-lg bg-white p-0 text-zinc-900 backdrop:bg-zinc-900/60 backdrop:backdrop-blur-sm"
 	>
 		{#if viewerUrl && viewerIndex !== null}
 			<div class="flex items-center justify-between gap-3 px-5 py-3">
 				<div class="flex min-w-0 items-center gap-2">
 					{#if viewerIndex === 0}
 						<span
-							class="shrink-0 rounded-full bg-accent-600 px-3 py-1 text-xs font-semibold text-white"
+							class="shrink-0 rounded-lg bg-accent-600 px-3 py-1 text-xs font-semibold text-white"
 						>
 							Gambar utama
 						</span>
 					{/if}
 					<span
-						class="shrink-0 rounded-full bg-zinc-100 px-2.5 py-1 font-mono text-xs text-zinc-600"
+						class="shrink-0 rounded-lg bg-zinc-100 px-2.5 py-1 font-mono text-xs text-zinc-600"
 					>
 						{viewerIndex + 1} / {images.length}
 					</span>
@@ -625,7 +625,7 @@
 					type="button"
 					onclick={() => dialog?.close()}
 					aria-label="Tutup pratinjau"
-					class="shrink-0 rounded-full p-2 text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-800"
+					class="shrink-0 rounded-lg p-2 text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-800"
 				>
 					<svg viewBox="0 0 20 20" fill="currentColor" class="h-5 w-5">
 						<path
@@ -675,7 +675,7 @@
 						type="button"
 						onclick={() => stepViewer(-1)}
 						aria-label="Gambar sebelumnya"
-						class="absolute top-1/2 left-3 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-zinc-700 shadow-resting transition hover:bg-white active:scale-[0.96]"
+						class="absolute top-1/2 left-3 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg bg-white/90 text-zinc-700 shadow-resting transition hover:bg-white active:scale-[0.96]"
 					>
 						<svg viewBox="0 0 20 20" fill="currentColor" class="h-4 w-4">
 							<path
@@ -689,7 +689,7 @@
 						type="button"
 						onclick={() => stepViewer(1)}
 						aria-label="Gambar berikutnya"
-						class="absolute top-1/2 right-3 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-zinc-700 shadow-resting transition hover:bg-white active:scale-[0.96]"
+						class="absolute top-1/2 right-3 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg bg-white/90 text-zinc-700 shadow-resting transition hover:bg-white active:scale-[0.96]"
 					>
 						<svg viewBox="0 0 20 20" fill="currentColor" class="h-4 w-4">
 							<path

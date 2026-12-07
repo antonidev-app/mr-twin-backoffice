@@ -34,7 +34,7 @@
 
 {#if auth.isLoggedIn && page.url.pathname !== '/login'}
 	<div class="fixed inset-0 flex overflow-hidden bg-zinc-100 p-3 sm:gap-3">
-		<aside class="flex w-60 shrink-0 flex-col rounded-3xl bg-white shadow-resting">
+		<aside class="flex w-60 shrink-0 flex-col rounded-lg bg-white shadow-resting">
 			<div class="flex shrink-0 items-center gap-2.5 px-5 py-5">
 				<Logo class="h-9 w-9" />
 				<span class="text-sm font-semibold tracking-tight text-zinc-900">Mr. Twin Admin</span>
@@ -44,7 +44,7 @@
 				{#each navItems as item (item.href)}
 					<a
 						href={item.href}
-						class="flex items-center gap-2.5 rounded-full px-4 py-2.5 font-medium transition active:scale-[0.98] {isActive(
+						class="flex items-center gap-2.5 rounded-lg px-4 py-2.5 font-medium transition active:scale-[0.98] {isActive(
 							item.href
 						)
 							? 'bg-accent-600 text-white shadow-resting'
@@ -56,7 +56,7 @@
 				{/each}
 			</nav>
 
-			<div class="m-3 shrink-0 rounded-2xl bg-zinc-100 p-3">
+			<div class="m-3 shrink-0 rounded-lg bg-zinc-100 p-3">
 				<div class="flex items-center gap-2.5 px-1">
 					<span
 						class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent-100 text-sm font-semibold text-accent-700"
@@ -68,7 +68,7 @@
 				</div>
 				<button
 					onclick={handleLogout}
-					class="mt-2 flex w-full items-center gap-2.5 rounded-full px-3 py-2 text-left text-sm font-medium text-zinc-600 transition hover:bg-white active:scale-[0.98]"
+					class="mt-2 flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium text-zinc-600 transition hover:bg-white active:scale-[0.98]"
 				>
 					<Icon name="logout" class="h-4.5 w-4.5 shrink-0" />
 					Logout
@@ -76,7 +76,7 @@
 			</div>
 		</aside>
 
-		<main class="min-w-0 flex-1 overflow-y-auto overscroll-contain rounded-3xl">
+		<main class="min-w-0 flex-1 overflow-y-auto overscroll-contain rounded-lg">
 			{@render children()}
 		</main>
 	</div>

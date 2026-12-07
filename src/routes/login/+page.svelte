@@ -40,7 +40,7 @@
 		<p class="mb-7 text-sm text-zinc-500">Masuk untuk mengelola katalog dan pesanan.</p>
 
 		{#if errorMessage}
-			<div class="mb-4 rounded-2xl border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+			<div class="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-600">
 				{errorMessage}
 			</div>
 		{/if}
