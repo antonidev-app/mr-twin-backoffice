@@ -36,6 +36,9 @@
 			</div>
 		</div>
 
+		{#if order.company_name}
+			<p class="font-semibold">{order.company_name}</p>
+		{/if}
 		<p class="font-semibold">{order.shipping_name} · {order.shipping_phone}</p>
 		<p class="mb-4 whitespace-pre-line">{order.shipping_address}</p>
 

@@ -111,6 +111,11 @@
 				<h2 class="mb-2 text-sm font-semibold text-zinc-700">Customer</h2>
 				<p class="text-sm text-zinc-700">{order.customer.name}</p>
 				<p class="text-sm text-zinc-500">{order.customer.email}</p>
+				{#if order.company_name}
+					<p class="text-sm text-zinc-700">
+						{order.company_name}{order.tax_id ? ` · NPWP ${order.tax_id}` : ''}
+					</p>
+				{/if}
 				{#if order.customer.phone}
 					<p class="text-sm text-zinc-500">{order.customer.phone}</p>
 				{/if}

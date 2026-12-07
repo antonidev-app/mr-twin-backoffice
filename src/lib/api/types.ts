@@ -81,6 +81,8 @@ export type PriceCategory = {
 };
 
 export type AdminCustomer = {
+	company_name: string | null;
+	tax_id: string | null;
 	id: number;
 	name: string;
 	email: string;
@@ -113,6 +115,8 @@ export type AdminOrder = {
 	created_at: string;
 	customer: AdminCustomer;
 	items: AdminOrderItem[];
+	company_name: string | null;
+	tax_id: string | null;
 	shipping_zone_name: string | null;
 	shipping_cost: number;
 	courier: string | null;
