@@ -21,13 +21,22 @@ export function get(id: number | string, token: string, fetchFn?: typeof fetch) 
 export function updateStatus(
 	id: number | string,
 	status: string,
+	details: { note?: string; courier?: string; tracking_number?: string },
 	token: string,
 	fetchFn?: typeof fetch
 ) {
 	return apiFetch<{ data: AdminOrder }>(`/api/admin/orders/${id}`, {
 		method: 'PATCH',
-		body: { status },
+		body: { status, ...details },
 		token,
 		fetch: fetchFn
+	});
+}
+
+export function setAccurateRecorded(id: number | string, recorded: boolean, token: string) {
+	return apiFetch<{ data: AdminOrder }>(`/api/admin/orders/${id}/accurate-recorded`, {
+		method: 'PUT',
+		body: { recorded },
+		token
 	});
 }

@@ -16,7 +16,9 @@
 		{ href: resolve('/products'), label: 'Produk', icon: 'products' as const },
 		{ href: resolve('/banners'), label: 'Banner', icon: 'banner' as const },
 		{ href: resolve('/orders'), label: 'Pesanan', icon: 'orders' as const },
-		{ href: resolve('/customers'), label: 'Customer', icon: 'customers' as const }
+		{ href: resolve('/returns'), label: 'Retur', icon: 'orders' as const },
+		{ href: resolve('/customers'), label: 'Customer', icon: 'customers' as const },
+		{ href: resolve('/shipping'), label: 'Ongkos Kirim', icon: 'orders' as const }
 	];
 
 	function isActive(href: string) {
@@ -33,8 +35,10 @@
 <svelte:head><link rel="icon" href={favicon} /></svelte:head>
 
 {#if auth.isLoggedIn && page.url.pathname !== '/login'}
-	<div class="fixed inset-0 flex overflow-hidden bg-zinc-100 p-3 sm:gap-3">
-		<aside class="flex w-60 shrink-0 flex-col rounded-lg bg-white shadow-resting">
+	<div
+		class="fixed inset-0 flex overflow-hidden bg-zinc-100 p-3 sm:gap-3 print:static print:block print:overflow-visible print:bg-white print:p-0"
+	>
+		<aside class="flex w-60 shrink-0 flex-col rounded-lg bg-white shadow-resting print:hidden">
 			<div class="flex shrink-0 items-center gap-2.5 px-5 py-5">
 				<Logo class="h-9 w-9" />
 				<span class="text-sm font-semibold tracking-tight text-zinc-900">Mr. Twin Admin</span>
@@ -76,7 +80,9 @@
 			</div>
 		</aside>
 
-		<main class="min-w-0 flex-1 overflow-y-auto overscroll-contain rounded-lg">
+		<main
+			class="min-w-0 flex-1 overflow-y-auto overscroll-contain rounded-lg print:overflow-visible"
+		>
 			{@render children()}
 		</main>
 	</div>

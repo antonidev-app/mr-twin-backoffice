@@ -89,6 +89,16 @@ export type AdminCustomer = {
 	price_category?: PriceCategory | null;
 };
 
+export type OrderHistory = {
+	id: number;
+	from_status: string | null;
+	to_status: string;
+	actor_type: 'admin' | 'customer' | 'system';
+	actor_name: string | null;
+	note: string | null;
+	created_at: string;
+};
+
 export type AdminOrder = {
 	id: number;
 	order_number: string;
@@ -103,6 +113,15 @@ export type AdminOrder = {
 	created_at: string;
 	customer: AdminCustomer;
 	items: AdminOrderItem[];
+	shipping_zone_name: string | null;
+	shipping_cost: number;
+	courier: string | null;
+	tracking_number: string | null;
+	shipped_at: string | null;
+	accurate_recorded_at: string | null;
+	allowed_statuses: string[];
+	/** Only present on the order detail endpoints. */
+	history?: OrderHistory[];
 };
 
 export type AdminBanner = {

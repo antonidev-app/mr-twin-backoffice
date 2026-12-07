@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { ApiError } from '$lib/api/client';
-	import { updateStatus } from '$lib/api/orders';
+	import { setAccurateRecorded, updateStatus } from '$lib/api/orders';
 	import Badge from '$lib/components/Badge.svelte';
 	import Button from '$lib/components/Button.svelte';
 	import { formatDate, formatPrice, orderStatusClass, paymentStatusClass } from '$lib/format';
@@ -16,17 +16,56 @@
 	// instance for), but can also be reassigned directly after a status
 	// update to reflect the result without a full reload.
 	let order = $derived(data.order);
-	let newStatus = $derived(order.status);
+	// Reset whenever the order changes.
+	let newStatus = $derived(order.allowed_statuses[0] ?? '');
+	let note = $derived((order.id, ''));
+	let courier = $derived(order.courier ?? '');
+	let trackingNumber = $derived(order.tracking_number ?? '');
 	let updating = $state(false);
 
-	async function saveStatus() {
+	const STATUS_LABELS: Record<string, string> = {
+		pending: 'Pending',
+		processing: 'Processing',
+		shipped: 'Shipped',
+		completed: 'Completed',
+		cancelled: 'Cancelled'
+	};
+	const ACTOR_LABELS = { admin: 'Admin', customer: 'Customer', system: 'Sistem' };
+
+	let needsNote = $derived(newStatus === 'cancelled' && !note.trim());
+	let needsCourier = $derived(newStatus === 'shipped' && !courier.trim());
+	let canPrint = $derived(order.payment_status === 'paid' && order.status !== 'cancelled');
+	let canRecord = $derived(order.payment_status === 'paid' && order.status !== 'cancelled');
+
+	function saveStatus() {
+		return save(newStatus, {
+			note: note.trim(),
+			courier: courier.trim(),
+			tracking_number: trackingNumber.trim()
+		});
+	}
+
+	async function save(status: string, details: Parameters<typeof updateStatus>[2]) {
 		updating = true;
 		try {
-			const result = await updateStatus(order.id, newStatus, auth.token!);
+			const result = await updateStatus(order.id, status, details, auth.token!);
 			order = result.data;
-			toast.show('Status pesanan diperbarui.');
+			toast.show('Pesanan diperbarui.');
 		} catch (err) {
 			toast.show(err instanceof ApiError ? err.message : 'Gagal memperbarui status.', 'error');
+		} finally {
+			updating = false;
+		}
+	}
+
+	async function toggleRecorded() {
+		updating = true;
+		try {
+			const result = await setAccurateRecorded(order.id, !order.accurate_recorded_at, auth.token!);
+			order = result.data;
+			toast.show('Tanda input Accurate diperbarui.');
+		} catch (err) {
+			toast.show(err instanceof ApiError ? err.message : 'Gagal memperbarui tanda.', 'error');
 		} finally {
 			updating = false;
 		}
@@ -85,6 +124,12 @@
 						<span class="font-mono tabular-nums">{formatPrice(item.subtotal)}</span>
 					</div>
 				{/each}
+				{#if order.shipping_zone_name}
+					<div class="flex justify-between py-1 text-sm text-zinc-600">
+						<span>Ongkos kirim ({order.shipping_zone_name})</span>
+						<span class="font-mono tabular-nums">{formatPrice(order.shipping_cost)}</span>
+					</div>
+				{/if}
 				<div
 					class="mt-2 flex justify-between border-t border-zinc-100 pt-2 text-sm font-semibold text-zinc-900"
 				>
@@ -98,23 +143,125 @@
 				<p class="text-sm text-zinc-600">{order.shipping_name}</p>
 				<p class="text-sm text-zinc-600">{order.shipping_phone}</p>
 				<p class="text-sm text-zinc-600">{order.shipping_address}</p>
+				{#if order.shipped_at}
+					<p class="mt-2 text-sm text-zinc-600">Dikirim: {formatDate(order.shipped_at)}</p>
+				{/if}
+				{#if order.status === 'shipped'}
+					<div class="mt-2 flex flex-wrap items-center gap-3">
+						<input aria-label="Kurir" bind:value={courier} placeholder="Kurir" class="field w-40" />
+						<input
+							aria-label="Nomor resi"
+							bind:value={trackingNumber}
+							placeholder="Nomor resi (opsional)"
+							class="field w-56"
+						/>
+						<Button
+							onclick={() =>
+								save('shipped', {
+									courier: courier.trim(),
+									tracking_number: trackingNumber.trim()
+								})}
+							disabled={updating || !courier.trim()}
+							variant="outline"
+						>
+							Simpan Resi
+						</Button>
+					</div>
+				{:else if order.courier}
+					<p class="text-sm text-zinc-600">{order.courier} {order.tracking_number ?? ''}</p>
+				{/if}
+				{#if canPrint}
+					<a
+						href={resolve('/orders/[id]/print', { id: String(order.id) })}
+						class="mt-2 inline-block text-sm font-medium text-accent-700 hover:underline"
+					>
+						Cetak surat jalan &amp; label
+					</a>
+				{/if}
 			</div>
+
+			{#if canRecord}
+				<div class="mb-4 border-t border-zinc-100 pt-4">
+					<h2 class="mb-2 text-sm font-semibold text-zinc-700">Input di Accurate</h2>
+					<p class="mb-2 text-sm text-zinc-600">
+						{order.accurate_recorded_at
+							? `Sudah diinput (${formatDate(order.accurate_recorded_at)}). Stok toko online tidak lagi menahan barang ini.`
+							: 'Belum diinput. Stok barang ini masih ditahan. Tandai hanya setelah transaksinya tercatat di Accurate.'}
+					</p>
+					<Button onclick={toggleRecorded} disabled={updating} variant="outline">
+						{order.accurate_recorded_at ? 'Batalkan Tanda' : 'Tandai Sudah Diinput'}
+					</Button>
+				</div>
+			{/if}
 
 			<div class="border-t border-zinc-100 pt-4">
 				<h2 class="mb-2 text-sm font-semibold text-zinc-700">Ubah Status</h2>
-				<div class="flex items-center gap-3">
-					<select bind:value={newStatus} class="field w-auto">
-						<option value="pending">Pending</option>
-						<option value="processing">Processing</option>
-						<option value="shipped">Shipped</option>
-						<option value="completed">Completed</option>
-						<option value="cancelled">Cancelled</option>
-					</select>
-					<Button onclick={saveStatus} disabled={updating || newStatus === order.status}>
-						{updating ? 'Menyimpan...' : 'Update Status'}
-					</Button>
-				</div>
+				{#if order.status === 'cancelled' && order.payment_status === 'paid'}
+					<p class="mb-2 text-sm text-red-600">
+						Pesanan dibatalkan tetapi pembayarannya sudah diterima. Kembalikan dana atau aktifkan
+						kembali.
+					</p>
+				{/if}
+				{#if order.status === 'cancelled' && order.accurate_recorded_at}
+					<p class="mb-2 text-sm text-red-600">
+						Pesanan ini sudah diinput di Accurate. Batalkan juga transaksinya di sana.
+					</p>
+				{/if}
+				{#if order.allowed_statuses.length === 0}
+					<p class="text-sm text-zinc-500">Status pesanan ini sudah final.</p>
+				{:else}
+					<div class="flex flex-wrap items-center gap-3">
+						<select bind:value={newStatus} class="field w-auto">
+							{#each order.allowed_statuses as value (value)}
+								<option {value}>{STATUS_LABELS[value] ?? value}</option>
+							{/each}
+						</select>
+						{#if newStatus === 'shipped'}
+							<input
+								aria-label="Kurir"
+								bind:value={courier}
+								placeholder="Kurir (wajib)"
+								class="field w-40"
+							/>
+							<input
+								aria-label="Nomor resi"
+								bind:value={trackingNumber}
+								placeholder="Nomor resi (opsional)"
+								class="field w-56"
+							/>
+						{/if}
+						<input
+							bind:value={note}
+							maxlength="500"
+							placeholder={newStatus === 'cancelled'
+								? 'Alasan pembatalan (wajib)'
+								: 'Catatan (opsional)'}
+							class="field min-w-0 flex-1"
+						/>
+						<Button onclick={saveStatus} disabled={updating || needsNote || needsCourier}>
+							{updating ? 'Menyimpan...' : 'Update Status'}
+						</Button>
+					</div>
+				{/if}
 			</div>
+
+			{#if order.history?.length}
+				<div class="mt-4 border-t border-zinc-100 pt-4">
+					<h2 class="mb-2 text-sm font-semibold text-zinc-700">Riwayat</h2>
+					{#each order.history as entry (entry.id)}
+						<div class="py-1 text-sm text-zinc-600">
+							<span class="font-medium text-zinc-800">
+								{STATUS_LABELS[entry.to_status] ?? entry.to_status}
+							</span>
+							· {ACTOR_LABELS[entry.actor_type]}{entry.actor_name ? ` (${entry.actor_name})` : ''}
+							· {formatDate(entry.created_at)}
+							{#if entry.note}
+								<p class="text-xs text-zinc-500">{entry.note}</p>
+							{/if}
+						</div>
+					{/each}
+				</div>
+			{/if}
 		</div>
 	</div>
 </div>
