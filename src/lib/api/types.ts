@@ -196,3 +196,10 @@ export type ImageSuggestion = {
 	height: number;
 	bytes: number;
 };
+
+export type AdminBrand = {
+	id: number;
+	name: string;
+	logo: string | null;
+	products_count: number;
+};

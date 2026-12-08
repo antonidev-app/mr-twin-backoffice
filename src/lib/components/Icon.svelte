@@ -1,5 +1,5 @@
 <script lang="ts">
-	type Name = 'dashboard' | 'products' | 'banner' | 'orders' | 'customers' | 'logout';
+	type Name = 'dashboard' | 'products' | 'banner' | 'brand' | 'orders' | 'customers' | 'logout';
 
 	let { name, class: className = 'h-4.5 w-4.5' }: { name: Name; class?: string } = $props();
 </script>
@@ -34,6 +34,15 @@
 			d="m5.5 15.75 4.25-4.5 3 3 3.25-4 3.5 5.5"
 		/>
 		<circle cx="8.25" cy="9.25" r="1.15" />
+	</svg>
+{:else if name === 'brand'}
+	<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class={className}>
+		<path
+			stroke-linecap="round"
+			stroke-linejoin="round"
+			d="M4 4.75a.75.75 0 0 1 .75-.75h6.19c.2 0 .39.08.53.22l8.06 8.06a.75.75 0 0 1 0 1.06l-6.19 6.19a.75.75 0 0 1-1.06 0l-8.06-8.06a.75.75 0 0 1-.22-.53V4.75Z"
+		/>
+		<circle cx="8.25" cy="8.25" r="1.15" />
 	</svg>
 {:else if name === 'orders'}
 	<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class={className}>
