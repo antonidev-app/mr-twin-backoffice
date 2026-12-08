@@ -18,7 +18,8 @@
 		{ href: resolve('/orders'), label: 'Pesanan', icon: 'orders' as const },
 		{ href: resolve('/returns'), label: 'Retur', icon: 'orders' as const },
 		{ href: resolve('/customers'), label: 'Customer', icon: 'customers' as const },
-		{ href: resolve('/shipping'), label: 'Ongkos Kirim', icon: 'orders' as const }
+		{ href: resolve('/shipping'), label: 'Ongkos Kirim', icon: 'orders' as const },
+		{ href: resolve('/branches'), label: 'Cabang', icon: 'dashboard' as const }
 	];
 
 	function isActive(href: string) {

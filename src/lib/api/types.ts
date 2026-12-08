@@ -124,6 +124,16 @@ export type AdminOrder = {
 	shipped_at: string | null;
 	accurate_recorded_at: string | null;
 	allowed_statuses: string[];
+	/** Null for orders placed before branches existed. */
+	branch_name: string | null;
+	/** Only present on the order detail endpoints. */
+	branch?: {
+		id: number;
+		name: string;
+		address: string | null;
+		city: string | null;
+		phone: string | null;
+	} | null;
 	/** Only present on the order detail endpoints. */
 	history?: OrderHistory[];
 };

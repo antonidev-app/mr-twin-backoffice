@@ -148,6 +148,9 @@
 				<p class="text-sm text-zinc-600">{order.shipping_name}</p>
 				<p class="text-sm text-zinc-600">{order.shipping_phone}</p>
 				<p class="text-sm text-zinc-600">{order.shipping_address}</p>
+				{#if order.branch_name}
+					<p class="mt-2 text-sm font-medium text-zinc-700">Cabang: {order.branch_name}</p>
+				{/if}
 				{#if order.shipped_at}
 					<p class="mt-2 text-sm text-zinc-600">Dikirim: {formatDate(order.shipped_at)}</p>
 				{/if}
@@ -191,7 +194,7 @@
 					<p class="mb-2 text-sm text-zinc-600">
 						{order.accurate_recorded_at
 							? `Sudah diinput (${formatDate(order.accurate_recorded_at)}). Stok toko online tidak lagi menahan barang ini.`
-							: 'Belum diinput. Stok barang ini masih ditahan. Tandai hanya setelah transaksinya tercatat di Accurate.'}
+							: 'Belum diinput. Stok barang ini masih ditahan. Tandai hanya setelah Faktur Penjualan atau Pengiriman Pesanan diinput di Accurate; Pesanan Penjualan saja belum mengurangi stok gudang.'}
 					</p>
 					<Button onclick={toggleRecorded} disabled={updating} variant="outline">
 						{order.accurate_recorded_at ? 'Batalkan Tanda' : 'Tandai Sudah Diinput'}

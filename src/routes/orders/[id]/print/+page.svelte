@@ -7,6 +7,11 @@
 	let { data }: PageProps = $props();
 
 	let order = $derived(data.order);
+	// Orders from before branches existed have none.
+	let sender = $derived(order.branch_name ? `Mr. Twin — ${order.branch_name}` : 'Mr. Twin');
+	let senderAddress = $derived(
+		[order.branch?.address, order.branch?.city, order.branch?.phone].filter(Boolean).join(', ')
+	);
 </script>
 
 <svelte:head>
@@ -28,7 +33,10 @@
 		<div class="mb-4 flex justify-between border-b border-zinc-900 pb-3">
 			<div>
 				<h1 class="text-lg font-bold">Surat Jalan</h1>
-				<p>Mr. Twin</p>
+				<p>{sender}</p>
+				{#if senderAddress}
+					<p class="text-xs">{senderAddress}</p>
+				{/if}
 			</div>
 			<div class="text-right">
 				<p class="font-mono font-semibold">{order.order_number}</p>
@@ -73,7 +81,10 @@
 		<p>{order.shipping_phone}</p>
 		<p class="whitespace-pre-line">{order.shipping_address}</p>
 		<div class="mt-3 border-t border-zinc-900 pt-2 text-sm">
-			<p>Pengirim: Mr. Twin</p>
+			<p>Pengirim: {sender}</p>
+			{#if senderAddress}
+				<p class="text-xs">{senderAddress}</p>
+			{/if}
 			<p class="font-mono">{order.order_number}</p>
 			{#if order.courier}
 				<p>{order.courier} {order.tracking_number ?? ''}</p>

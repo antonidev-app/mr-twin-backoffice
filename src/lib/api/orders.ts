@@ -3,6 +3,7 @@ import type { AdminOrder, Paginated } from './types';
 
 export type OrderFilters = {
 	status?: string;
+	branch_id?: string;
 	page?: number | string;
 };
 
