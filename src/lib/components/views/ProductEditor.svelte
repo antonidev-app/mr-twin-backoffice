@@ -1,6 +1,8 @@
 <script lang="ts">
 	import type { AdminProduct } from '$lib/api/types';
 	import { resolve } from '$app/paths';
+	import { onMount } from 'svelte';
+	import { names as listBrandNames } from '$lib/api/brands';
 	import { ApiError } from '$lib/api/client';
 	import { aiDraft, update } from '$lib/api/products';
 	import Badge from '$lib/components/Badge.svelte';
@@ -27,6 +29,7 @@
 	let description = $state('');
 	let displayCategory = $state('');
 	let brand = $state('');
+	let brandNames = $state<string[]>([]);
 	let sortOrder = $state(0);
 	let saving = $state(false);
 	let drafting = $state(false);
@@ -40,6 +43,13 @@
 		displayCategory = curation?.display_category ?? '';
 		brand = curation?.brand ?? '';
 		sortOrder = curation?.sort_order ?? 0;
+	});
+
+	onMount(() => {
+		// Suggestions only: the field still works without them.
+		listBrandNames(auth.token!)
+			.then((result) => (brandNames = result.data))
+			.catch(() => {});
 	});
 
 	async function save(e: SubmitEvent) {
@@ -218,7 +228,20 @@
 				</div>
 				<div>
 					<label for="brand" class="mb-1.5 block text-sm font-medium text-zinc-700">Brand</label>
-					<input id="brand" type="text" bind:value={brand} class="field" />
+					<input
+						id="brand"
+						type="text"
+						list="brand-names"
+						autocomplete="off"
+						maxlength="100"
+						bind:value={brand}
+						class="field"
+					/>
+					<datalist id="brand-names">
+						{#each brandNames as option (option)}
+							<option value={option}></option>
+						{/each}
+					</datalist>
 				</div>
 			</div>
 
