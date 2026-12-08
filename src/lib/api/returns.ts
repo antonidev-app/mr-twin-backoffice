@@ -41,7 +41,7 @@ export const RETURN_REASON_LABELS: Record<string, string> = {
 };
 
 export function list(
-	filters: { status?: string; page?: string },
+	filters: { q?: string; status?: string; page?: string },
 	token: string,
 	fetchFn?: typeof fetch
 ) {
@@ -50,6 +50,10 @@ export function list(
 		token,
 		fetch: fetchFn
 	});
+}
+
+export function get(id: number | string, token: string, fetchFn?: typeof fetch) {
+	return apiFetch<{ data: OrderReturn }>(`/api/admin/returns/${id}`, { token, fetch: fetchFn });
 }
 
 export function update(

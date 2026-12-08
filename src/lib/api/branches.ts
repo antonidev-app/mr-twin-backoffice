@@ -23,6 +23,10 @@ export function list(token: string, fetchFn?: typeof fetch) {
 	return apiFetch<{ data: Branch[] }>('/api/admin/branches', { token, fetch: fetchFn });
 }
 
+export function get(id: number | string, token: string, fetchFn?: typeof fetch) {
+	return apiFetch<{ data: Branch }>(`/api/admin/branches/${id}`, { token, fetch: fetchFn });
+}
+
 export function update(id: number, branch: BranchInput, token: string) {
 	return apiFetch<{ data: Branch }>(`/api/admin/branches/${id}`, {
 		method: 'PUT',

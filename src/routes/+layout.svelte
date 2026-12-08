@@ -1,6 +1,6 @@
 <script lang="ts">
 	import './layout.css';
-	import { goto, invalidateAll } from '$app/navigation';
+	import { afterNavigate, goto, invalidateAll } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import { me } from '$lib/api/auth';
 	import { resolve } from '$app/paths';
@@ -12,6 +12,9 @@
 	import { auth } from '$lib/stores/auth.svelte';
 
 	let { children } = $props();
+
+	let menuOpen = $state(false);
+	afterNavigate(() => (menuOpen = false));
 
 	const allItems = [
 		{ href: resolve('/'), label: 'Dashboard', icon: 'dashboard' as const },
@@ -60,11 +63,48 @@
 
 <svelte:head><link rel="icon" href={favicon} /></svelte:head>
 
+<svelte:window onkeydown={(e) => e.key === 'Escape' && (menuOpen = false)} />
+
 {#if auth.isLoggedIn && page.url.pathname !== '/login'}
 	<div
-		class="fixed inset-0 flex overflow-hidden bg-zinc-100 p-3 sm:gap-3 print:static print:block print:overflow-visible print:bg-white print:p-0"
+		class="fixed inset-0 flex flex-col gap-3 overflow-hidden bg-canvas p-3 lg:flex-row print:static print:block print:overflow-visible print:bg-white print:p-0"
 	>
-		<aside class="flex w-60 shrink-0 flex-col rounded-lg bg-white shadow-resting print:hidden">
+		<header class="surface flex shrink-0 items-center gap-3 px-3 py-2 lg:hidden print:hidden">
+			<button
+				type="button"
+				onclick={() => (menuOpen = true)}
+				aria-label="Buka menu"
+				aria-expanded={menuOpen}
+				class="flex h-10 w-10 items-center justify-center rounded-lg text-zinc-700 hover:bg-zinc-100"
+			>
+				<svg
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="1.8"
+					class="h-6 w-6"
+				>
+					<path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16" />
+				</svg>
+			</button>
+			<Logo class="h-8 w-8" />
+			<span class="text-sm font-semibold tracking-tight text-zinc-900">Mr. Twin Admin</span>
+		</header>
+
+		{#if menuOpen}
+			<button
+				type="button"
+				aria-label="Tutup menu"
+				onclick={() => (menuOpen = false)}
+				class="fixed inset-0 z-30 bg-zinc-900/40 lg:hidden"
+			></button>
+		{/if}
+
+		<aside
+			class="surface w-60 shrink-0 flex-col max-lg:fixed max-lg:inset-y-3 max-lg:left-3 max-lg:z-40 lg:flex print:hidden {menuOpen
+				? 'flex'
+				: 'hidden'}"
+		>
 			<div class="flex shrink-0 items-center gap-2.5 px-5 py-5">
 				<Logo class="h-9 w-9" />
 				<span class="text-sm font-semibold tracking-tight text-zinc-900">Mr. Twin Admin</span>
@@ -112,7 +152,7 @@
 		</aside>
 
 		<main
-			class="min-w-0 flex-1 overflow-y-auto overscroll-contain rounded-lg print:overflow-visible"
+			class="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain rounded-lg print:overflow-visible"
 		>
 			{@render children()}
 		</main>

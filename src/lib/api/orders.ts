@@ -2,8 +2,10 @@ import { apiFetch } from './client';
 import type { AdminOrder, Paginated } from './types';
 
 export type OrderFilters = {
+	q?: string;
 	status?: string;
 	branch_id?: string;
+	accurate?: string;
 	page?: number | string;
 };
 

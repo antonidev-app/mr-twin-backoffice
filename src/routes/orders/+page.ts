@@ -5,8 +5,10 @@ import type { PageLoad } from './$types';
 
 export const load: PageLoad = async ({ url, fetch }) => {
 	const filters = {
+		q: url.searchParams.get('q') ?? undefined,
 		status: url.searchParams.get('status') ?? undefined,
 		branch_id: url.searchParams.get('branch_id') ?? undefined,
+		accurate: url.searchParams.get('accurate') ?? undefined,
 		page: url.searchParams.get('page') ?? undefined
 	};
 
@@ -16,5 +18,5 @@ export const load: PageLoad = async ({ url, fetch }) => {
 		auth.user?.branch ? { data: [] } : listBranches(auth.token!, fetch)
 	]);
 
-	return { orders, filters, branches: branches.data.filter((branch) => branch.is_active) };
+	return { orders, branches: branches.data.filter((branch) => branch.is_active) };
 };

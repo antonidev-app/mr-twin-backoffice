@@ -33,7 +33,7 @@
 	<title>Login — Mr. Twin Admin</title>
 </svelte:head>
 
-<div class="flex min-h-screen items-center justify-center bg-zinc-100 px-3 py-8">
+<div class="flex min-h-screen items-center justify-center bg-canvas px-3 py-8">
 	<div class="surface w-full max-w-md p-7 sm:p-9">
 		<Logo class="mb-5 h-10 w-10" />
 		<h1 class="mb-1.5 text-2xl font-semibold tracking-tight text-zinc-900">Mr. Twin Admin</h1>

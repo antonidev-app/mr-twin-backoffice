@@ -68,6 +68,7 @@ export type AdminProduct = {
 };
 
 export type AdminOrderItem = {
+	id: number;
 	item_name: string;
 	sku: string | null;
 	unit_price: number;

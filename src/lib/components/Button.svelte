@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 
-	type Variant = 'primary' | 'dark' | 'outline' | 'ghost';
+	type Variant = 'primary' | 'dark' | 'outline' | 'ghost' | 'danger';
 
 	let {
 		variant = 'primary',
@@ -28,7 +28,8 @@
 		primary: 'bg-accent-600 text-white shadow-resting hover:bg-accent-700',
 		dark: 'bg-zinc-900 text-white hover:bg-zinc-800',
 		outline: 'border border-accent-300 bg-white text-accent-700 hover:bg-accent-50',
-		ghost: 'text-zinc-600 hover:bg-zinc-200/60'
+		ghost: 'text-zinc-600 hover:bg-zinc-200/60',
+		danger: 'bg-red-600 text-white shadow-resting hover:bg-red-700'
 	};
 </script>
 

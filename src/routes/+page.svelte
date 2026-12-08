@@ -7,12 +7,23 @@
 	import type { AccurateDatabase } from '$lib/api/types';
 	import Badge from '$lib/components/Badge.svelte';
 	import Button from '$lib/components/Button.svelte';
+	import DashboardOverview from '$lib/components/DashboardOverview.svelte';
+	import DataTable from '$lib/components/DataTable.svelte';
+	import FilterBar from '$lib/components/FilterBar.svelte';
+	import Pagination from '$lib/components/Pagination.svelte';
 	import { formatDate, syncStatusClass } from '$lib/format';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
+
+	const today = new Date().toLocaleDateString('id-ID', {
+		weekday: 'long',
+		day: 'numeric',
+		month: 'long',
+		year: 'numeric'
+	});
 
 	let databases = $state<AccurateDatabase[] | null>(null);
 	let loadingDatabases = $state(false);
@@ -93,10 +104,17 @@
 	<title>Dashboard — Mr. Twin Admin</title>
 </svelte:head>
 
-<div class="space-y-6 px-8 py-8">
-	<h1 class="text-2xl font-semibold tracking-tight text-zinc-900">Dashboard</h1>
+<div class="page space-y-6">
+	<div>
+		<h1 class="text-2xl font-semibold tracking-tight text-zinc-900">
+			Halo, {auth.user?.name ?? 'Admin'}
+		</h1>
+		<p class="mt-1 text-sm text-zinc-600">Ringkasan toko per {today}</p>
+	</div>
 
-	<section class="rounded-lg bg-white p-6 shadow-resting">
+	<DashboardOverview summary={data.summary} />
+
+	<section class="surface p-6">
 		<h2 class="mb-4 text-sm font-semibold text-zinc-700">Koneksi Accurate</h2>
 
 		<div class="mb-5 grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">
@@ -156,10 +174,10 @@
 		{/if}
 	</section>
 
-	<section class="rounded-lg bg-white p-6 shadow-resting">
+	<section class="surface p-6">
 		<h2 class="mb-4 text-sm font-semibold text-zinc-700">Sinkronisasi Data</h2>
 
-		<div class="mb-5 grid grid-cols-3 gap-4 text-sm">
+		<div class="mb-5 grid gap-4 text-sm sm:grid-cols-3">
 			<div class="rounded-lg bg-zinc-50 p-4">
 				<p class="text-xs text-zinc-500">Total Item Tersinkron</p>
 				<p class="font-mono text-lg font-semibold text-zinc-900 tabular-nums">
@@ -180,7 +198,7 @@
 			</div>
 		</div>
 
-		<div class="mb-5 flex flex-wrap gap-3">
+		<div class="flex flex-wrap gap-3">
 			<Button onclick={runTriggerItems} disabled={triggeringItems}>
 				{triggeringItems ? 'Menjadwalkan...' : 'Sync Item Sekarang'}
 			</Button>
@@ -195,37 +213,52 @@
 				{triggeringPriceCategories ? 'Menjadwalkan...' : 'Sync Price Category Sekarang'}
 			</Button>
 		</div>
+	</section>
 
-		<h3 class="mb-2 text-xs font-semibold tracking-wide text-zinc-500 uppercase">
-			Log Sinkronisasi Terbaru
-		</h3>
-		{#if data.syncLogs.data.length === 0}
-			<p class="text-sm text-zinc-500">Belum ada log sinkronisasi.</p>
-		{:else}
-			<div class="overflow-x-auto">
-				<table class="w-full text-left text-sm">
-					<thead>
-						<tr class="text-xs text-zinc-500">
-							<th class="pb-2 font-medium">Tipe</th>
-							<th class="pb-2 font-medium">Status</th>
-							<th class="pb-2 font-medium">Jumlah</th>
-							<th class="pb-2 font-medium">Mulai</th>
-						</tr>
-					</thead>
-					<tbody>
-						{#each data.syncLogs.data.slice(0, 10) as log (log.id)}
-							<tr class="border-t border-zinc-100">
-								<td class="py-2.5 capitalize">{log.type}</td>
-								<td class="py-2.5">
-									<Badge class={syncStatusClass(log.status)}>{log.status}</Badge>
-								</td>
-								<td class="py-2.5 font-mono tabular-nums">{log.synced_count ?? '—'}</td>
-								<td class="py-2.5 text-zinc-500">{formatDate(log.started_at)}</td>
-							</tr>
-						{/each}
-					</tbody>
-				</table>
-			</div>
-		{/if}
+	<section aria-labelledby="logs-heading">
+		<h2 id="logs-heading" class="mb-3 text-sm font-semibold text-zinc-700">Log Sinkronisasi</h2>
+
+		<FilterBar>
+			<select name="type" aria-label="Tipe sinkronisasi" class="field w-auto">
+				<option value="">Semua tipe</option>
+				<option value="items">Item</option>
+				<option value="categories">Kategori</option>
+				<option value="price_categories">Price category</option>
+			</select>
+			<select name="status" aria-label="Status sinkronisasi" class="field w-auto">
+				<option value="">Semua status</option>
+				<option value="running">Running</option>
+				<option value="success">Success</option>
+				<option value="failed">Failed</option>
+			</select>
+		</FilterBar>
+
+		<DataTable
+			columns={[
+				{ key: 'type', label: 'Tipe' },
+				{ key: 'status', label: 'Status' },
+				{ key: 'count', label: 'Jumlah' },
+				{ key: 'started', label: 'Mulai' }
+			]}
+			rows={data.syncLogs.data}
+			empty="Belum ada log sinkronisasi."
+		>
+			{#snippet cell(log, key)}
+				{#if key === 'type'}
+					<span class="capitalize">{log.type.replace('_', ' ')}</span>
+				{:else if key === 'status'}
+					<Badge class={syncStatusClass(log.status)}>{log.status}</Badge>
+					{#if log.error_message}
+						<span class="mt-1 block text-xs text-red-600 md:max-w-md">{log.error_message}</span>
+					{/if}
+				{:else if key === 'count'}
+					<span class="font-mono tabular-nums">{log.synced_count ?? '—'}</span>
+				{:else}
+					<span class="text-zinc-500">{formatDate(log.started_at)}</span>
+				{/if}
+			{/snippet}
+		</DataTable>
+
+		<Pagination meta={data.syncLogs} />
 	</section>
 </div>

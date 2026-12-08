@@ -4,11 +4,17 @@
 
 	let {
 		id,
+		name,
+		placeholder,
 		value = $bindable('')
 	}: {
 		id: string;
+		name?: string;
+		placeholder?: string;
 		value: string;
 	} = $props();
+
+	let input = $state<HTMLInputElement>();
 
 	let options = $state<string[]>([]);
 	let open = $state(false);
@@ -51,6 +57,12 @@
 		options = [];
 		open = false;
 		active = -1;
+
+		// Picking from the list is a change too, for forms that listen for one.
+		if (input) {
+			input.value = option;
+			input.dispatchEvent(new Event('change', { bubbles: true }));
+		}
 	}
 
 	function onKeydown(e: KeyboardEvent) {
@@ -73,7 +85,11 @@
 
 <div class="relative">
 	<input
+		bind:this={input}
 		{id}
+		{name}
+		{placeholder}
+		aria-label={placeholder}
 		type="text"
 		class="field"
 		autocomplete="off"

@@ -16,6 +16,13 @@ export function list(token: string, fetchFn?: typeof fetch) {
 	});
 }
 
+export function get(id: number | string, token: string, fetchFn?: typeof fetch) {
+	return apiFetch<{ data: ShippingZone }>(`/api/admin/shipping-zones/${id}`, {
+		token,
+		fetch: fetchFn
+	});
+}
+
 export function create(zone: ZoneInput, token: string) {
 	return apiFetch<{ data: ShippingZone }>('/api/admin/shipping-zones', {
 		method: 'POST',

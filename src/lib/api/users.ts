@@ -13,6 +13,10 @@ export function list(token: string, fetchFn?: typeof fetch) {
 	return apiFetch<{ data: AdminUser[] }>('/api/admin/users', { token, fetch: fetchFn });
 }
 
+export function get(id: number | string, token: string, fetchFn?: typeof fetch) {
+	return apiFetch<{ data: AdminUser }>(`/api/admin/users/${id}`, { token, fetch: fetchFn });
+}
+
 export function create(user: UserInput, token: string) {
 	return apiFetch<{ data: AdminUser }>('/api/admin/users', { method: 'POST', body: user, token });
 }
