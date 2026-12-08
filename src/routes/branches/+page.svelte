@@ -11,11 +11,14 @@
 
 	let branches = $derived(data.branches.map((branch) => ({ ...branch })));
 	let search = $state('');
+	let show = $state<'all' | 'active' | 'inactive'>('all');
 	let busy = $state(false);
 
 	let visible = $derived(
-		branches.filter((b) =>
-			`${b.name} ${b.warehouse_name} ${b.city ?? ''}`.toLowerCase().includes(search.toLowerCase())
+		branches.filter(
+			(b) =>
+				(show === 'all' || b.is_active === (show === 'active')) &&
+				`${b.name} ${b.warehouse_name} ${b.city ?? ''}`.toLowerCase().includes(search.toLowerCase())
 		)
 	);
 	let activeCount = $derived(data.branches.filter((b) => b.is_active).length);
@@ -83,13 +86,27 @@
 		</Button>
 	</div>
 
-	<input
-		type="search"
-		aria-label="Cari cabang"
-		placeholder="Cari nama atau kota"
-		bind:value={search}
-		class="field mb-4 w-full max-w-sm"
-	/>
+	<div class="mb-4 flex flex-wrap items-end gap-3 rounded-lg bg-white p-4 shadow-resting">
+		<div class="flex-1 basis-56">
+			<label for="search" class="mb-1 block text-xs font-medium text-zinc-500">Cari</label>
+			<input
+				id="search"
+				type="search"
+				placeholder="Nama cabang atau kota"
+				bind:value={search}
+				class="field"
+			/>
+		</div>
+		<div>
+			<label for="show" class="mb-1 block text-xs font-medium text-zinc-500">Status</label>
+			<select id="show" bind:value={show} class="field w-auto">
+				<option value="all">Semua</option>
+				<option value="active">Melayani online</option>
+				<option value="inactive">Tidak aktif</option>
+			</select>
+		</div>
+		<p class="text-sm text-zinc-500">{visible.length} cabang</p>
+	</div>
 
 	{#if visible.length === 0}
 		<p class="text-sm text-zinc-500">

@@ -4,6 +4,7 @@
 	import { setAccurateRecorded, updateStatus } from '$lib/api/orders';
 	import Badge from '$lib/components/Badge.svelte';
 	import Button from '$lib/components/Button.svelte';
+	import OrderTimeline from '$lib/components/OrderTimeline.svelte';
 	import {
 		formatDate,
 		formatPrice,
@@ -41,8 +42,6 @@
 		pickup ? { ...STATUS_LABELS, shipped: 'Siap Diambil' } : STATUS_LABELS
 	);
 	let handingOver = $derived(pickup && order.status === 'shipped' && newStatus === 'completed');
-
-	const ACTOR_LABELS = { admin: 'Admin', customer: 'Customer', system: 'Sistem' };
 
 	let needsNote = $derived(newStatus === 'cancelled' && !note.trim());
 	let needsCourier = $derived(!pickup && newStatus === 'shipped' && !courier.trim());
@@ -121,6 +120,14 @@
 				<p class="text-sm text-zinc-600">
 					Dibayar: {order.paid_at ? formatDate(order.paid_at) : '—'}
 				</p>
+				{#if canRecord}
+					<a
+						href={resolve('/orders/[id]/invoice', { id: String(order.id) })}
+						class="mt-2 inline-block text-sm font-medium text-accent-700 hover:underline"
+					>
+						Cetak invoice
+					</a>
+				{/if}
 			</div>
 
 			<div class="mb-4 border-t border-zinc-100 pt-4">
@@ -294,19 +301,8 @@
 
 			{#if order.history?.length}
 				<div class="mt-4 border-t border-zinc-100 pt-4">
-					<h2 class="mb-2 text-sm font-semibold text-zinc-700">Riwayat</h2>
-					{#each order.history as entry (entry.id)}
-						<div class="py-1 text-sm text-zinc-600">
-							<span class="font-medium text-zinc-800">
-								{labels[entry.to_status] ?? entry.to_status}
-							</span>
-							· {ACTOR_LABELS[entry.actor_type]}{entry.actor_name ? ` (${entry.actor_name})` : ''}
-							· {formatDate(entry.created_at)}
-							{#if entry.note}
-								<p class="text-xs text-zinc-500">{entry.note}</p>
-							{/if}
-						</div>
-					{/each}
+					<h2 class="mb-3 text-sm font-semibold text-zinc-700">Riwayat</h2>
+					<OrderTimeline {order} {labels} />
 				</div>
 			{/if}
 		</div>
