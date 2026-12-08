@@ -140,6 +140,7 @@ export type AdminOrder = {
 	} | null;
 	/** Only present on the order detail endpoints. */
 	history?: OrderHistory[];
+	seller: { name: string; address: string | null };
 };
 
 export type AdminBanner = {
