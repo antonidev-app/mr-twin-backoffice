@@ -46,3 +46,10 @@ const SYNC_STATUS_STYLES: Record<string, string> = {
 export function syncStatusClass(status: string): string {
 	return SYNC_STATUS_STYLES[status] ?? 'bg-zinc-100 text-zinc-600';
 }
+
+/** A pickup order's `shipped` means it waits at the branch. */
+export function orderStatusLabel(order: { status: string; fulfillment_method: string }): string {
+	return order.status === 'shipped' && order.fulfillment_method === 'pickup'
+		? 'siap diambil'
+		: order.status;
+}

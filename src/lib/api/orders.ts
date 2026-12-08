@@ -22,7 +22,7 @@ export function get(id: number | string, token: string, fetchFn?: typeof fetch) 
 export function updateStatus(
 	id: number | string,
 	status: string,
-	details: { note?: string; courier?: string; tracking_number?: string },
+	details: { note?: string; courier?: string; tracking_number?: string; pickup_code?: string },
 	token: string,
 	fetchFn?: typeof fetch
 ) {

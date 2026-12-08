@@ -3,7 +3,7 @@
 	import { resolve } from '$app/paths';
 	import Badge from '$lib/components/Badge.svelte';
 	import Pagination from '$lib/components/Pagination.svelte';
-	import { formatDate, formatPrice, orderStatusClass } from '$lib/format';
+	import { formatDate, formatPrice, orderStatusClass, orderStatusLabel } from '$lib/format';
 	import { SvelteURLSearchParams } from 'svelte/reactivity';
 	import type { PageProps } from './$types';
 
@@ -96,12 +96,17 @@
 								{order.customer.name}
 								<span class="block text-xs text-zinc-500">{order.customer.email}</span>
 							</td>
-							<td class="px-4 py-3 text-zinc-700">{order.branch_name ?? '—'}</td>
+							<td class="px-4 py-3 text-zinc-700">
+								{order.branch_name ?? '—'}
+								{#if order.fulfillment_method === 'pickup'}
+									<span class="block text-xs font-medium text-accent-700">Ambil di toko</span>
+								{/if}
+							</td>
 							<td class="px-4 py-3 font-mono text-zinc-700 tabular-nums"
 								>{formatPrice(order.total_amount)}</td
 							>
 							<td class="px-4 py-3">
-								<Badge class={orderStatusClass(order.status)}>{order.status}</Badge>
+								<Badge class={orderStatusClass(order.status)}>{orderStatusLabel(order)}</Badge>
 							</td>
 							<td class="px-4 py-3 text-zinc-500">{formatDate(order.created_at)}</td>
 						</tr>
