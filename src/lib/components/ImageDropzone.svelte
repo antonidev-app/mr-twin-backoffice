@@ -9,7 +9,8 @@
 		hint,
 		large = false,
 		busy = false,
-		accept = 'image/*'
+		accept = 'image/*',
+		multiple = true
 	}: {
 		onfiles: (files: File[]) => void;
 		hint: string;
@@ -17,6 +18,7 @@
 		large?: boolean;
 		busy?: boolean;
 		accept?: string;
+		multiple?: boolean;
 	} = $props();
 
 	let dragging = $state(false);
@@ -62,15 +64,7 @@
 
 <svelte:window onpaste={onPaste} />
 
-<input
-	bind:this={fileInput}
-	type="file"
-	{accept}
-	multiple
-	class="sr-only"
-	tabindex="-1"
-	onchange={onPick}
-/>
+<input bind:this={fileInput} type="file" {accept} {multiple} class="hidden" onchange={onPick} />
 
 <div
 	role="button"

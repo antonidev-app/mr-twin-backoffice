@@ -44,7 +44,7 @@
 	}
 </script>
 
-<div class="rounded-lg bg-white p-5 text-sm text-zinc-600 shadow-resting">
+<div class="surface p-5 text-sm text-zinc-600">
 	<div class="mb-2 flex flex-wrap items-start justify-between gap-2">
 		<div>
 			<p class="font-mono font-semibold text-zinc-900">{entry.return_number}</p>

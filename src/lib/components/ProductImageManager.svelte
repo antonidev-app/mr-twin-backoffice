@@ -3,6 +3,7 @@
 	import { deleteImage, importImage, suggestImages, uploadImage } from '$lib/api/products';
 	import type { AdminProduct, ImageSuggestion } from '$lib/api/types';
 	import Button from '$lib/components/Button.svelte';
+	import ConfirmDialog from '$lib/components/ConfirmDialog.svelte';
 	import ImageDropzone from '$lib/components/ImageDropzone.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 
@@ -78,6 +79,8 @@
 		if (item) URL.revokeObjectURL(item.preview);
 		pending = pending.filter((p) => p.id !== id);
 	}
+
+	let pendingDelete = $state<string | null>(null);
 
 	async function remove(url: string) {
 		deleting = url;
@@ -193,7 +196,7 @@
 	}
 </script>
 
-<section class="relative rounded-lg bg-white p-6 shadow-resting" aria-labelledby="images-heading">
+<section class="surface relative p-6" aria-labelledby="images-heading">
 	<div class="mb-4 flex items-start justify-between gap-3">
 		<div>
 			<h2 id="images-heading" class="text-sm font-semibold text-zinc-700">Gambar Produk</h2>
@@ -266,7 +269,7 @@
 					</button>
 					<button
 						type="button"
-						onclick={() => remove(url)}
+						onclick={() => (pendingDelete = url)}
 						disabled={deleting === url}
 						aria-label="Hapus gambar {i + 1}"
 						class="absolute top-1.5 right-1.5 flex h-8 w-8 items-center justify-center rounded-lg bg-white/90 text-zinc-500 shadow-resting backdrop-blur-sm transition hover:bg-red-50 hover:text-red-600 focus-visible:opacity-100 active:scale-[0.96] disabled:opacity-50 sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100"
@@ -573,4 +576,17 @@
 			</div>
 		{/if}
 	</dialog>
+
+	{#if pendingDelete}
+		<ConfirmDialog
+			title="Hapus gambar?"
+			message="Gambar ini akan dihapus permanen dari produk."
+			busy={deleting === pendingDelete}
+			onconfirm={async () => {
+				await remove(pendingDelete!);
+				pendingDelete = null;
+			}}
+			oncancel={() => (pendingDelete = null)}
+		/>
+	{/if}
 </section>

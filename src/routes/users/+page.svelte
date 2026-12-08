@@ -1,166 +1,108 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import { ApiError } from '$lib/api/client';
-	import { create, remove, update } from '$lib/api/users';
 	import type { AdminUser } from '$lib/api/types';
+	import { remove } from '$lib/api/users';
 	import Button from '$lib/components/Button.svelte';
+	import ConfirmDialog from '$lib/components/ConfirmDialog.svelte';
+	import DataTable from '$lib/components/DataTable.svelte';
+	import FilterBar from '$lib/components/FilterBar.svelte';
+	import PageHeader from '$lib/components/PageHeader.svelte';
+	import Pagination from '$lib/components/Pagination.svelte';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 
-	let accounts = $derived(
-		data.users.map((user) => ({
-			id: user.id,
-			name: user.name,
-			email: user.email,
-			branch_id: user.branch?.id ?? null,
-			password: ''
-		}))
-	);
-	let blank = { name: '', email: '', password: '', branch_id: null as number | null };
-	let draft = $state({ ...blank });
-	let busy = $state(false);
+	let target = $state<AdminUser | null>(null);
+	let deleting = $state(false);
 
-	// Active branches, plus any an account is still assigned to.
-	let options = $derived(
-		data.branches.filter((b) => b.is_active || data.users.some((u) => u.branch?.id === b.id))
-	);
-
-	async function run(action: () => Promise<unknown>, success: string) {
-		busy = true;
+	async function destroy() {
+		if (!target) return;
+		deleting = true;
 		try {
-			await action();
+			await remove(target.id, auth.token!);
+			target = null;
+			toast.show('Akun dihapus.');
 			await invalidateAll();
-			toast.show(success);
-			return true;
 		} catch (err) {
-			toast.show(err instanceof ApiError ? err.message : 'Gagal menyimpan akun.', 'error');
-			return false;
+			toast.show(err instanceof ApiError ? err.message : 'Gagal menghapus akun.', 'error');
 		} finally {
-			busy = false;
+			deleting = false;
 		}
 	}
 
-	async function add(e: SubmitEvent) {
-		e.preventDefault();
-		if (await run(() => create(draft, auth.token!), 'Akun dibuat.')) draft = { ...blank };
-	}
-
-	function save(e: SubmitEvent, account: (typeof accounts)[number]) {
-		e.preventDefault();
-		const { id, ...input } = account;
-		return run(() => update(id, input, auth.token!), 'Akun disimpan.');
-	}
-
-	function destroy(account: Pick<AdminUser, 'id' | 'name'>) {
-		if (!confirm(`Hapus akun "${account.name}"?`)) return;
-		return run(() => remove(account.id, auth.token!), 'Akun dihapus.');
-	}
+	const columns = [
+		{ key: 'name', label: 'Nama' },
+		{ key: 'email', label: 'Email' },
+		{ key: 'access', label: 'Akses' },
+		{ key: 'actions', label: 'Aksi' }
+	];
 </script>
 
 <svelte:head>
 	<title>Akun — Mr. Twin Admin</title>
 </svelte:head>
 
-{#snippet branchSelect(value: number | null, set: (id: number | null) => void, disabled: boolean)}
-	<select
-		aria-label="Akses"
-		{value}
-		{disabled}
-		onchange={(e) => set(Number(e.currentTarget.value) || null)}
-		class="field w-56"
-	>
-		<option value={null}>Admin pusat (semua)</option>
-		{#each options as branch (branch.id)}
-			<option value={branch.id}>{branch.name}</option>
-		{/each}
-	</select>
-{/snippet}
+<div class="page">
+	<PageHeader title="Akun" subtitle="{data.total} akun backoffice">
+		{#snippet actions()}
+			<Button href={resolve('/users/create')}>+ Tambah Akun</Button>
+		{/snippet}
+	</PageHeader>
 
-<div class="px-8 py-8">
-	<h1 class="mb-1 text-2xl font-semibold tracking-tight text-zinc-900">Akun</h1>
-	<p class="mb-6 text-sm text-zinc-500">
-		Admin cabang hanya melihat dan mengurus pesanan serta retur cabangnya.
-	</p>
+	<FilterBar>
+		<input
+			type="search"
+			name="q"
+			placeholder="Cari nama atau email..."
+			aria-label="Cari akun"
+			class="field flex-1 basis-56"
+		/>
+		<select name="access" aria-label="Akses" class="field w-auto">
+			<option value="">Semua akses</option>
+			<option value="central">Admin pusat</option>
+			{#each data.branches as branch (branch.id)}
+				<option value={String(branch.id)}>{branch.name}</option>
+			{/each}
+		</select>
+	</FilterBar>
 
-	<form
-		onsubmit={add}
-		class="mb-6 flex flex-wrap items-center gap-3 rounded-lg bg-white p-4 shadow-resting"
-	>
-		<input
-			aria-label="Nama akun baru"
-			placeholder="Nama"
-			required
-			bind:value={draft.name}
-			class="field w-44"
-		/>
-		<input
-			aria-label="Email akun baru"
-			type="email"
-			placeholder="Email"
-			required
-			bind:value={draft.email}
-			class="field w-56"
-		/>
-		<input
-			aria-label="Password akun baru"
-			type="password"
-			placeholder="Password (min. 8)"
-			required
-			minlength="8"
-			autocomplete="new-password"
-			bind:value={draft.password}
-			class="field w-48"
-		/>
-		{@render branchSelect(draft.branch_id, (id) => (draft.branch_id = id), false)}
-		<Button type="submit" disabled={busy}>+ Tambah Akun</Button>
-	</form>
-
-	<div class="space-y-2">
-		{#each accounts as account (account.id)}
-			<form
-				onsubmit={(e) => save(e, account)}
-				aria-label={account.email}
-				class="flex flex-wrap items-center gap-3 rounded-lg bg-white p-4 shadow-resting"
-			>
-				<input aria-label="Nama" required bind:value={account.name} class="field w-44" />
-				<input
-					aria-label="Email"
-					type="email"
-					required
-					bind:value={account.email}
-					class="field w-56"
-				/>
-				<input
-					aria-label="Password baru"
-					type="password"
-					placeholder="Password baru (opsional)"
-					minlength="8"
-					autocomplete="new-password"
-					bind:value={account.password}
-					class="field w-48"
-				/>
-				{@render branchSelect(
-					account.branch_id,
-					(id) => (account.branch_id = id),
-					account.id === auth.user?.id
-				)}
-				<Button type="submit" disabled={busy} variant="outline">Simpan</Button>
-				{#if account.id === auth.user?.id}
-					<span class="text-xs text-zinc-500">Akun Anda</span>
-				{:else}
-					<button
-						type="button"
-						onclick={() => destroy(account)}
-						disabled={busy}
-						class="text-sm font-medium text-red-600 hover:underline"
+	<DataTable {columns} rows={data.users.data} empty="Tidak ada akun yang cocok.">
+		{#snippet cell(user, key)}
+			{#if key === 'name'}
+				<span class="font-medium text-zinc-800">{user.name}</span>
+				{#if user.id === auth.user?.id}
+					<span
+						class="ml-1.5 rounded-lg bg-accent-100 px-2 py-0.5 text-xs font-medium text-accent-700"
 					>
-						Hapus
-					</button>
+						Akun Anda
+					</span>
 				{/if}
-			</form>
-		{/each}
-	</div>
+			{:else if key === 'email'}
+				<span class="break-all text-zinc-500">{user.email}</span>
+			{:else if key === 'access'}
+				<span class="text-zinc-700">{user.branch?.name ?? 'Admin pusat (semua)'}</span>
+			{:else}
+				<a href={resolve('/users/[id]/edit', { id: String(user.id) })} class="row-action">Edit</a>
+				{#if user.id !== auth.user?.id}
+					<button type="button" onclick={() => (target = user)} class="row-delete">Hapus</button>
+				{/if}
+			{/if}
+		{/snippet}
+	</DataTable>
+
+	<Pagination meta={data.users.meta} />
 </div>
+
+{#if target}
+	<ConfirmDialog
+		title="Hapus akun?"
+		message="Akun &quot;{target.name}&quot; ({target.email}) tidak akan bisa login lagi."
+		busy={deleting}
+		onconfirm={destroy}
+		oncancel={() => (target = null)}
+	/>
+{/if}

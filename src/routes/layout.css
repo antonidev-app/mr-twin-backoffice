@@ -31,23 +31,41 @@
 	--color-warning-800: #92400e;
 	--color-warning-900: #78350f;
 
+	/* Page background: a grey with a hint of the brand green, so white cards stand out. */
+	--color-canvas: #f3f6f4;
+	/* Input outline: at least 3:1 against both the canvas and white (WCAG 1.4.11). */
+	--color-control: #848d88;
+
 	--shadow-resting: 0 1px 2px 0 rgb(10 60 35 / 0.05), 0 1px 1px 0 rgb(10 60 35 / 0.03);
 	--shadow-lifted: 0 8px 16px -6px rgb(10 60 35 / 0.14), 0 2px 6px -2px rgb(10 60 35 / 0.06);
 }
 
 @layer components {
-	/* Shared text-input look: soft filled field that turns white + accent ring on focus. */
+	/* Shared text-input look: white with a clear outline, on cards and on the canvas alike. */
 	.field {
-		@apply w-full rounded-lg border border-transparent bg-zinc-100 px-3.5 py-2.5 text-sm text-zinc-900 transition placeholder:text-zinc-400 focus:border-accent-500 focus:bg-white focus:ring-4 focus:ring-accent-500/10 focus:outline-none;
+		@apply w-full rounded-lg border border-control bg-white px-3.5 py-2.5 text-sm text-zinc-900 transition placeholder:text-zinc-500 focus:border-accent-600 focus:ring-4 focus:ring-accent-500/15 focus:outline-none disabled:bg-zinc-100 disabled:text-zinc-500;
 	}
 
 	/* White rounded surface used for panels, tables, and detail blocks. */
 	.surface {
-		@apply rounded-lg bg-white shadow-resting;
+		@apply rounded-lg border border-zinc-200 bg-white shadow-resting;
+	}
+
+	.page {
+		@apply px-1 py-3 sm:px-4 sm:py-5 print:p-0;
+	}
+
+	.row-action {
+		@apply text-sm font-medium text-accent-700 hover:underline;
+	}
+
+	.row-delete {
+		@apply cursor-pointer text-sm font-medium text-red-600 hover:underline;
 	}
 }
 
 body {
+	background-color: var(--color-canvas);
 	font-family: var(--font-sans);
 	text-wrap: pretty;
 }

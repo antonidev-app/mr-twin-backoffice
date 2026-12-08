@@ -13,5 +13,5 @@ export const load: PageLoad = async ({ url, fetch }) => {
 		listPriceCategories(auth.token!, fetch)
 	]);
 
-	return { customers, priceCategories, filters };
+	return { customers, priceCategories };
 };

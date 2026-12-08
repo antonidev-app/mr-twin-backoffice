@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { AdminProduct } from '$lib/api/types';
 	import { resolve } from '$app/paths';
 	import { ApiError } from '$lib/api/client';
 	import { aiDraft, update } from '$lib/api/products';
@@ -9,15 +10,14 @@
 	import { formatPrice, publishedClass } from '$lib/format';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
-	import type { PageProps } from './$types';
 
-	let { data }: PageProps = $props();
+	let { initial }: { initial: AdminProduct } = $props();
 
-	// Writable $derived: tracks data.product reactively (e.g. navigating
+	// Writable $derived: tracks the loaded product (e.g. navigating
 	// between /products/[id] pages, which SvelteKit reuses this component
 	// instance for), but can also be reassigned directly after a
 	// save/upload/delete to reflect the result without a full reload.
-	let product = $derived(data.product);
+	let product = $derived(initial);
 
 	// Prefer the saved storefront name ("Nama Tampilan") over the raw ERP name.
 	let displayTitle = $derived(product.product_display?.display_name || product.name);
@@ -91,7 +91,7 @@
 	<title>{displayTitle} — Mr. Twin Admin</title>
 </svelte:head>
 
-<div class="px-8 py-8">
+<div class="page">
 	<div class="mx-auto">
 		<a
 			href={resolve('/products')}
@@ -110,7 +110,7 @@
 			</Badge>
 		</div>
 
-		<div class="mb-6 rounded-lg bg-white p-6 shadow-resting">
+		<div class="surface mb-6 p-6">
 			<h2 class="mb-3 text-sm font-semibold text-zinc-700">Data Accurate (read-only)</h2>
 			<div class="grid grid-cols-2 gap-4 text-sm sm:grid-cols-3">
 				<div>
@@ -143,7 +143,7 @@
 		</div>
 
 		{#if product.tier_prices && product.tier_prices.length > 0}
-			<div class="mb-6 rounded-lg bg-white p-6 shadow-resting">
+			<div class="surface mb-6 p-6">
 				<h2 class="mb-3 text-sm font-semibold text-zinc-700">
 					Harga per Tier (read-only, dari Accurate)
 				</h2>
@@ -160,7 +160,7 @@
 			</div>
 		{/if}
 
-		<form onsubmit={save} class="mb-6 space-y-4 rounded-lg bg-white p-6 shadow-resting">
+		<form onsubmit={save} class="surface mb-6 space-y-4 p-6">
 			<div class="flex items-center justify-between gap-4">
 				<h2 class="text-sm font-semibold text-zinc-700">Kurasi Storefront</h2>
 				<Button type="button" disabled={drafting} onclick={runAiDraft} variant="outline">
@@ -195,13 +195,15 @@
 					<div class="mt-1 text-xs text-zinc-500">
 						Sumber referensi AI:
 						{#each aiSources as url, i (url)}
+							<!-- eslint-disable svelte/no-navigation-without-resolve -- external AI-supplied source URL, not a SvelteKit route -->
 							<!-- prettier-ignore -->
 							{i > 0 ? ', ' : ' '}<a
 								href={url}
 								target="_blank"
 								rel="noopener noreferrer"
-								class="underline hover:text-accent-700">{url}</a
-							><!-- eslint-disable-line svelte/no-navigation-without-resolve -- external AI-supplied source URL, not a SvelteKit route -->
+								class="break-all underline hover:text-accent-700">{url}</a
+							>
+							<!-- eslint-enable svelte/no-navigation-without-resolve -->
 						{/each}
 					</div>
 				{/if}

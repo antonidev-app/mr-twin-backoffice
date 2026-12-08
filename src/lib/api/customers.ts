@@ -14,6 +14,13 @@ export function list(filters: CustomerFilters, token: string, fetchFn?: typeof f
 	});
 }
 
+export function get(id: number | string, token: string, fetchFn?: typeof fetch) {
+	return apiFetch<{ data: AdminCustomer }>(`/api/admin/customers/${id}`, {
+		token,
+		fetch: fetchFn
+	});
+}
+
 export function updatePriceCategory(
 	id: number | string,
 	priceCategoryId: number | null,
