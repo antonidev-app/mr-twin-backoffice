@@ -1,6 +1,8 @@
 <script lang="ts">
 	import './layout.css';
-	import { goto } from '$app/navigation';
+	import { goto, invalidateAll } from '$app/navigation';
+	import { onMount } from 'svelte';
+	import { me } from '$lib/api/auth';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import favicon from '$lib/assets/favicon.svg';
@@ -11,15 +13,39 @@
 
 	let { children } = $props();
 
-	const navItems = [
+	const allItems = [
 		{ href: resolve('/'), label: 'Dashboard', icon: 'dashboard' as const },
 		{ href: resolve('/products'), label: 'Produk', icon: 'products' as const },
 		{ href: resolve('/banners'), label: 'Banner', icon: 'banner' as const },
 		{ href: resolve('/orders'), label: 'Pesanan', icon: 'orders' as const },
 		{ href: resolve('/returns'), label: 'Retur', icon: 'orders' as const },
 		{ href: resolve('/customers'), label: 'Customer', icon: 'customers' as const },
-		{ href: resolve('/shipping'), label: 'Ongkos Kirim', icon: 'orders' as const }
+		{ href: resolve('/shipping'), label: 'Ongkos Kirim', icon: 'orders' as const },
+		{ href: resolve('/branches'), label: 'Cabang', icon: 'dashboard' as const },
+		{ href: resolve('/users'), label: 'Akun', icon: 'customers' as const }
 	];
+
+	let navItems = $derived(
+		auth.user?.branch
+			? allItems.filter(
+					(item) => item.href === resolve('/orders') || item.href === resolve('/returns')
+				)
+			: allItems
+	);
+
+	// The saved session may predate a change of role.
+	onMount(() => {
+		const token = auth.token;
+		if (!token) return;
+
+		me(token)
+			.then(({ user }) => {
+				const changed = auth.user?.branch?.id !== user.branch?.id;
+				auth.setSession(token, user);
+				if (changed) invalidateAll();
+			})
+			.catch(() => {});
+	});
 
 	function isActive(href: string) {
 		const path = page.url.pathname;
@@ -68,7 +94,12 @@
 					>
 						{(auth.user?.email ?? '?').charAt(0).toUpperCase()}
 					</span>
-					<p class="min-w-0 truncate text-xs text-zinc-500">{auth.user?.email}</p>
+					<p class="min-w-0 truncate text-xs text-zinc-500">
+						{auth.user?.email}
+						{#if auth.user?.branch}
+							<span class="block truncate font-medium text-zinc-700">{auth.user.branch.name}</span>
+						{/if}
+					</p>
 				</div>
 				<button
 					onclick={handleLogout}

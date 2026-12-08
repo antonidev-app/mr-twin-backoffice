@@ -4,13 +4,26 @@
 	import { setAccurateRecorded, updateStatus } from '$lib/api/orders';
 	import Badge from '$lib/components/Badge.svelte';
 	import Button from '$lib/components/Button.svelte';
-	import { formatDate, formatPrice, orderStatusClass, paymentStatusClass } from '$lib/format';
+	import {
+		formatDate,
+		formatPrice,
+		orderStatusClass,
+		orderStatusLabel,
+		paymentStatusClass
+	} from '$lib/format';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 
+	const STATUS_LABELS: Record<string, string> = {
+		pending: 'Pending',
+		processing: 'Processing',
+		shipped: 'Shipped',
+		completed: 'Completed',
+		cancelled: 'Cancelled'
+	};
 	// Writable $derived: tracks data.order reactively (e.g. navigating
 	// between /orders/[id] pages, which SvelteKit reuses this component
 	// instance for), but can also be reassigned directly after a status
@@ -22,26 +35,29 @@
 	let courier = $derived(order.courier ?? '');
 	let trackingNumber = $derived(order.tracking_number ?? '');
 	let updating = $state(false);
+	let pickupCode = $derived((order.id, ''));
+	let pickup = $derived(order.fulfillment_method === 'pickup');
+	let labels = $derived<Record<string, string>>(
+		pickup ? { ...STATUS_LABELS, shipped: 'Siap Diambil' } : STATUS_LABELS
+	);
+	let handingOver = $derived(pickup && order.status === 'shipped' && newStatus === 'completed');
 
-	const STATUS_LABELS: Record<string, string> = {
-		pending: 'Pending',
-		processing: 'Processing',
-		shipped: 'Shipped',
-		completed: 'Completed',
-		cancelled: 'Cancelled'
-	};
 	const ACTOR_LABELS = { admin: 'Admin', customer: 'Customer', system: 'Sistem' };
 
 	let needsNote = $derived(newStatus === 'cancelled' && !note.trim());
-	let needsCourier = $derived(newStatus === 'shipped' && !courier.trim());
-	let canPrint = $derived(order.payment_status === 'paid' && order.status !== 'cancelled');
+	let needsCourier = $derived(!pickup && newStatus === 'shipped' && !courier.trim());
+	let needsCode = $derived(handingOver && pickupCode.trim().length !== 6);
+	let canPrint = $derived(
+		!pickup && order.payment_status === 'paid' && order.status !== 'cancelled'
+	);
 	let canRecord = $derived(order.payment_status === 'paid' && order.status !== 'cancelled');
 
 	function saveStatus() {
 		return save(newStatus, {
 			note: note.trim(),
 			courier: courier.trim(),
-			tracking_number: trackingNumber.trim()
+			tracking_number: trackingNumber.trim(),
+			pickup_code: handingOver ? pickupCode.trim() : undefined
 		});
 	}
 
@@ -92,7 +108,7 @@
 					<p class="text-xs text-zinc-500">{formatDate(order.created_at)}</p>
 				</div>
 				<div class="flex flex-col items-end gap-1.5">
-					<Badge class={orderStatusClass(order.status)}>{order.status}</Badge>
+					<Badge class={orderStatusClass(order.status)}>{orderStatusLabel(order)}</Badge>
 					<Badge class={paymentStatusClass(order.payment_status)}>{order.payment_status}</Badge>
 				</div>
 			</div>
@@ -144,14 +160,21 @@
 			</div>
 
 			<div class="mb-4 border-t border-zinc-100 pt-4">
-				<h2 class="mb-2 text-sm font-semibold text-zinc-700">Pengiriman</h2>
+				<h2 class="mb-2 text-sm font-semibold text-zinc-700">
+					{pickup ? 'Ambil di Toko' : 'Pengiriman'}
+				</h2>
 				<p class="text-sm text-zinc-600">{order.shipping_name}</p>
 				<p class="text-sm text-zinc-600">{order.shipping_phone}</p>
 				<p class="text-sm text-zinc-600">{order.shipping_address}</p>
-				{#if order.shipped_at}
-					<p class="mt-2 text-sm text-zinc-600">Dikirim: {formatDate(order.shipped_at)}</p>
+				{#if order.branch_name}
+					<p class="mt-2 text-sm font-medium text-zinc-700">Cabang: {order.branch_name}</p>
 				{/if}
-				{#if order.status === 'shipped'}
+				{#if order.shipped_at}
+					<p class="mt-2 text-sm text-zinc-600">
+						{pickup ? 'Siap diambil' : 'Dikirim'}: {formatDate(order.shipped_at)}
+					</p>
+				{/if}
+				{#if order.status === 'shipped' && !pickup}
 					<div class="mt-2 flex flex-wrap items-center gap-3">
 						<input aria-label="Kurir" bind:value={courier} placeholder="Kurir" class="field w-40" />
 						<input
@@ -191,7 +214,7 @@
 					<p class="mb-2 text-sm text-zinc-600">
 						{order.accurate_recorded_at
 							? `Sudah diinput (${formatDate(order.accurate_recorded_at)}). Stok toko online tidak lagi menahan barang ini.`
-							: 'Belum diinput. Stok barang ini masih ditahan. Tandai hanya setelah transaksinya tercatat di Accurate.'}
+							: 'Belum diinput. Stok barang ini masih ditahan. Tandai hanya setelah Faktur Penjualan atau Pengiriman Pesanan diinput di Accurate; Pesanan Penjualan saja belum mengurangi stok gudang.'}
 					</p>
 					<Button onclick={toggleRecorded} disabled={updating} variant="outline">
 						{order.accurate_recorded_at ? 'Batalkan Tanda' : 'Tandai Sudah Diinput'}
@@ -218,11 +241,27 @@
 					<div class="flex flex-wrap items-center gap-3">
 						<select bind:value={newStatus} class="field w-auto">
 							{#each order.allowed_statuses as value (value)}
-								<option {value}>{STATUS_LABELS[value] ?? value}</option>
+								<option {value}>{labels[value] ?? value}</option>
 							{/each}
 						</select>
-						{#if newStatus === 'shipped'}
+						{#if handingOver}
 							<input
+								aria-label="Kode pengambilan"
+								bind:value={pickupCode}
+								inputmode="numeric"
+								maxlength="6"
+								placeholder="Kode dari pembeli"
+								class="field w-44 font-mono"
+							/>
+						{/if}
+						{#if newStatus === 'shipped' && !pickup}
+							<datalist id="couriers">
+								{#each ['Kurir toko', 'JNE', 'J&T', 'SiCepat', 'AnterAja'] as name (name)}
+									<option value={name}></option>
+								{/each}
+							</datalist>
+							<input
+								list="couriers"
 								aria-label="Kurir"
 								bind:value={courier}
 								placeholder="Kurir (wajib)"
@@ -243,7 +282,10 @@
 								: 'Catatan (opsional)'}
 							class="field min-w-0 flex-1"
 						/>
-						<Button onclick={saveStatus} disabled={updating || needsNote || needsCourier}>
+						<Button
+							onclick={saveStatus}
+							disabled={updating || needsNote || needsCourier || needsCode}
+						>
 							{updating ? 'Menyimpan...' : 'Update Status'}
 						</Button>
 					</div>
@@ -256,7 +298,7 @@
 					{#each order.history as entry (entry.id)}
 						<div class="py-1 text-sm text-zinc-600">
 							<span class="font-medium text-zinc-800">
-								{STATUS_LABELS[entry.to_status] ?? entry.to_status}
+								{labels[entry.to_status] ?? entry.to_status}
 							</span>
 							· {ACTOR_LABELS[entry.actor_type]}{entry.actor_name ? ` (${entry.actor_name})` : ''}
 							· {formatDate(entry.created_at)}

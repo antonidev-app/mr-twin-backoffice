@@ -24,6 +24,8 @@ export type AdminUser = {
 	id: number;
 	name: string;
 	email: string;
+	/** Set for branch staff; null or absent for a central admin. */
+	branch?: { id: number; name: string } | null;
 };
 
 export type ProductCuration = {
@@ -111,7 +113,9 @@ export type AdminOrder = {
 	total_amount: number;
 	shipping_name: string;
 	shipping_phone: string;
-	shipping_address: string;
+	/** Null for pickup orders. */
+	shipping_address: string | null;
+	fulfillment_method: 'delivery' | 'pickup';
 	created_at: string;
 	customer: AdminCustomer;
 	items: AdminOrderItem[];
@@ -124,6 +128,16 @@ export type AdminOrder = {
 	shipped_at: string | null;
 	accurate_recorded_at: string | null;
 	allowed_statuses: string[];
+	/** Null for orders placed before branches existed. */
+	branch_name: string | null;
+	/** Only present on the order detail endpoints. */
+	branch?: {
+		id: number;
+		name: string;
+		address: string | null;
+		city: string | null;
+		phone: string | null;
+	} | null;
 	/** Only present on the order detail endpoints. */
 	history?: OrderHistory[];
 };
