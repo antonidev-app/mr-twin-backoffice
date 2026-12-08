@@ -24,6 +24,8 @@ export type AdminUser = {
 	id: number;
 	name: string;
 	email: string;
+	/** Set for branch staff; null or absent for a central admin. */
+	branch?: { id: number; name: string } | null;
 };
 
 export type ProductCuration = {

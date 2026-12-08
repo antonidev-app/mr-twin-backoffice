@@ -11,6 +11,10 @@ export function login(payload: { email: string; password: string }, fetchFn?: ty
 	});
 }
 
+export function me(token: string) {
+	return apiFetch<{ user: AdminUser }>('/api/admin/me', { token });
+}
+
 export function logout(token: string, fetchFn?: typeof fetch) {
 	return apiFetch<{ message: string }>('/api/admin/logout', {
 		method: 'POST',
