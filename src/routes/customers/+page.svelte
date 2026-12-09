@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import Button from '$lib/components/Button.svelte';
 	import DataTable from '$lib/components/DataTable.svelte';
 	import FilterBar from '$lib/components/FilterBar.svelte';
 	import PageHeader from '$lib/components/PageHeader.svelte';
@@ -28,7 +29,11 @@
 </svelte:head>
 
 <div class="page">
-	<PageHeader title="Customer" subtitle="{data.customers.meta.total} customer terdaftar" />
+	<PageHeader title="Customer" subtitle="{data.customers.meta.total} customer terdaftar">
+		{#snippet actions()}
+			<Button href={resolve('/customers/accurate')} variant="outline">Data Accurate</Button>
+		{/snippet}
+	</PageHeader>
 
 	<FilterBar>
 		<input
@@ -45,9 +50,9 @@
 			{#if key === 'name'}
 				<span class="font-medium text-zinc-800">{customer.name}</span>
 			{:else if key === 'email'}
-				<span class="break-all text-zinc-500">{customer.email}</span>
+				<span class="break-all text-zinc-500">{customer.email ?? '—'}</span>
 			{:else if key === 'phone'}
-				<span class="text-zinc-500">{customer.phone ?? '—'}</span>
+				<span class="text-zinc-500">{customer.phone ?? customer.verified_phone ?? '—'}</span>
 			{:else if key === 'company'}
 				<span class="text-zinc-500">{customer.company_name ?? '—'}</span>
 				{#if customer.tax_id}

@@ -11,7 +11,15 @@
 	let { customer, priceCategories }: { customer: AdminCustomer; priceCategories: PriceCategory[] } =
 		$props();
 
-	let priceCategoryId = $derived(customer.price_category_id ?? null);
+	// Only a tier an admin chose is a choice here; the rest follows Accurate.
+	let priceCategoryId = $derived(
+		customer.tier_set_by_admin ? (customer.price_category_id ?? null) : null
+	);
+	let followed = $derived(
+		customer.tier_set_by_admin
+			? null
+			: priceCategories.find((c) => c.id === customer.price_category_id)?.name
+	);
 	let saving = $state(false);
 
 	async function save(e: SubmitEvent) {
@@ -35,7 +43,7 @@
 
 <form onsubmit={save} class="surface space-y-5 p-6">
 	<dl class="grid gap-4 text-sm sm:grid-cols-2">
-		{#each [['Nama', customer.name], ['Email', customer.email], ['Telepon', customer.phone], ['Perusahaan', customer.company_name], ['NPWP', customer.tax_id]] as [label, value] (label)}
+		{#each [['Nama', customer.name], ['Email', customer.email], ['Telepon', customer.phone], ['Perusahaan', customer.company_name], ['NPWP', customer.tax_id], ['Terverifikasi (OTP)', customer.verified_phone ?? customer.verified_email]] as [label, value] (label)}
 			<div>
 				<dt class="text-xs text-zinc-500">{label}</dt>
 				<dd class="font-medium wrap-break-word text-zinc-900">{value || '—'}</dd>
@@ -46,7 +54,9 @@
 	<label class="block max-w-sm text-sm font-medium text-zinc-700">
 		Tier Harga
 		<select bind:value={priceCategoryId} class="field mt-1.5">
-			<option value={null}>Default (harga umum)</option>
+			<option value={null}>
+				Otomatis{followed ? ` (Accurate: ${followed})` : ' (ikut Accurate, atau harga umum)'}
+			</option>
 			{#each priceCategories as category (category.id)}
 				<option value={category.id}>{category.name ?? `#${category.accurate_id}`}</option>
 			{/each}

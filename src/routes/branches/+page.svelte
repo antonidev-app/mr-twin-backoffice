@@ -87,6 +87,11 @@
 			{#if key === 'name'}
 				<span class="font-medium text-zinc-800">{branch.name}</span>
 				<span class="block text-xs text-zinc-500">{branch.warehouse_name}</span>
+				{#if branch.is_active}
+					<span class="block text-xs text-zinc-500">
+						Harga: {branch.price_branch_name ?? 'pusat'}
+					</span>
+				{/if}
 				{#if branch.is_active && !branch.address}
 					<span class="block text-xs font-medium text-warning-700">Alamat belum diisi</span>
 				{/if}

@@ -224,6 +224,7 @@
 				<option value="items">Item</option>
 				<option value="categories">Kategori</option>
 				<option value="price_categories">Price category</option>
+				<option value="customers">Customer</option>
 			</select>
 			<select name="status" aria-label="Status sinkronisasi" class="field w-auto">
 				<option value="">Semua status</option>

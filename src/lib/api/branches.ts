@@ -12,12 +12,28 @@ export type Branch = {
 	is_active: boolean;
 	stocked_items: number;
 	stock_synced_at: string | null;
+	price_branch_id: number | null;
+	price_branch_name: string | null;
 };
 
 export type BranchInput = Pick<
 	Branch,
-	'name' | 'address' | 'city' | 'phone' | 'latitude' | 'longitude' | 'is_active'
+	| 'name'
+	| 'address'
+	| 'city'
+	| 'phone'
+	| 'latitude'
+	| 'longitude'
+	| 'is_active'
+	| 'price_branch_id'
+	| 'price_branch_name'
 >;
+
+export function listPriceBranches(token: string) {
+	return apiFetch<{ data: { id: number; name: string }[] }>('/api/admin/branches/price-branches', {
+		token
+	});
+}
 
 export function list(token: string, fetchFn?: typeof fetch) {
 	return apiFetch<{ data: Branch[] }>('/api/admin/branches', { token, fetch: fetchFn });

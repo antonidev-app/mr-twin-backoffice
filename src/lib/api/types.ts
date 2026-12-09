@@ -88,8 +88,11 @@ export type AdminCustomer = {
 	tax_id: string | null;
 	id: number;
 	name: string;
-	email: string;
+	email: string | null;
 	phone: string | null;
+	verified_phone: string | null;
+	verified_email: string | null;
+	tier_set_by_admin: boolean;
 	price_category_id?: number | null;
 	price_category?: PriceCategory | null;
 };
@@ -156,7 +159,7 @@ export type AdminBanner = {
 
 export type SyncLog = {
 	id: number;
-	type: 'items' | 'categories' | 'price_categories';
+	type: 'items' | 'categories' | 'price_categories' | 'customers';
 	status: 'running' | 'success' | 'failed';
 	synced_count: number | null;
 	error_message: string | null;
@@ -168,6 +171,18 @@ export type SyncStatus = {
 	items: { total: number; last_log: SyncLog | null };
 	categories: { total: number; last_log: SyncLog | null };
 	price_categories: { total: number; last_log: SyncLog | null };
+	customers: { total: number; last_log: SyncLog | null };
+};
+
+export type AccurateCustomer = {
+	id: number;
+	customer_no: string | null;
+	name: string | null;
+	email: string | null;
+	phone: string | null;
+	price_category: string | null;
+	suspended: boolean;
+	tier_conflict: boolean;
 };
 
 export type ConnectionStatus = {

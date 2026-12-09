@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { update, type Branch } from '$lib/api/branches';
+	import { listPriceBranches, update, type Branch } from '$lib/api/branches';
 	import { ApiError } from '$lib/api/client';
 	import Button from '$lib/components/Button.svelte';
 	import { auth } from '$lib/stores/auth.svelte';
@@ -16,7 +16,23 @@
 	let latitude = $derived(branch.latitude);
 	let longitude = $derived(branch.longitude);
 	let isActive = $derived(branch.is_active);
+	let priceBranchId = $derived(branch.price_branch_id);
 	let saving = $state(false);
+
+	let priceBranches = $state<{ id: number; name: string }[]>([]);
+	let priceBranchError = $state(false);
+	// The saved choice stays listed while the options load, or if Accurate is down.
+	let options = $derived(
+		priceBranches.length || !branch.price_branch_id
+			? priceBranches
+			: [{ id: branch.price_branch_id, name: branch.price_branch_name ?? '' }]
+	);
+
+	$effect(() => {
+		listPriceBranches(auth.token!)
+			.then(({ data }) => (priceBranches = data))
+			.catch(() => (priceBranchError = true));
+	});
 
 	async function save(e: SubmitEvent) {
 		e.preventDefault();
@@ -24,7 +40,17 @@
 		try {
 			await update(
 				branch.id,
-				{ name, address, city, phone, latitude, longitude, is_active: isActive },
+				{
+					name,
+					address,
+					city,
+					phone,
+					latitude,
+					longitude,
+					is_active: isActive,
+					price_branch_id: priceBranchId,
+					price_branch_name: options.find((o) => o.id === priceBranchId)?.name ?? null
+				},
 				auth.token!
 			);
 			toast.show('Cabang disimpan.');
@@ -85,6 +111,20 @@
 			/>
 		</label>
 	</div>
+	<label class="text-sm font-medium text-zinc-700 sm:col-span-2">
+		Harga mengikuti cabang Accurate
+		<select bind:value={priceBranchId} class="field mt-1.5">
+			<option value={null}>Harga pusat</option>
+			{#each options as option (option.id)}
+				<option value={option.id}>{option.name}</option>
+			{/each}
+		</select>
+		{#if priceBranchError}
+			<span class="mt-1 block text-xs font-normal text-warning-700">
+				Daftar cabang Accurate gagal dimuat.
+			</span>
+		{/if}
+	</label>
 	<label class="flex items-center gap-2 text-sm text-zinc-700 sm:col-span-2">
 		<input type="checkbox" bind:checked={isActive} class="accent-accent-600" />
 		Melayani pesanan online
